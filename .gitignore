@@ -37,6 +37,8 @@ pnpm-debug.log*
 
 # sistema operativo e editores
 .DS_Store
+# ficheiros de bloqueio do Office (criados ao abrir um .pptx/.docx)
+~$*
 Thumbs.db
 .idea/
 .vscode/*
