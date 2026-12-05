@@ -1,0 +1,537 @@
+{
+  "metadata": {
+    "title": "Vida Nova Church | Maputo",
+    "description": "A Christian community in Maputo. Services, events, courses and projects that sustain the church and serve the city.",
+    "siteName": "Vida Nova Church"
+  },
+  "common": {
+    "skipToContent": "Skip to content",
+    "logoAlt": "Vida Nova Church",
+    "viewAll": "View all",
+    "learnMore": "Learn more",
+    "details": "View details",
+    "backToHome": "Back to home",
+    "comingSoon": "Coming soon",
+    "free": "Free entry",
+    "from": "from",
+    "demoContent": "Demo content",
+    "backToTop": "Back to top"
+  },
+  "navigation": {
+    "mainLabel": "Main navigation",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "menu": "Menu",
+    "home": "Home",
+    "about": "The church",
+    "events": "Events",
+    "content": "Content",
+    "courses": "Courses",
+    "store": "Store",
+    "contact": "Contact",
+    "donate": "Give",
+    "language": "Change language"
+  },
+  "hero": {
+    "carouselLabel": "Church highlights",
+    "primaryAction": "Make a donation",
+    "secondaryAction": "See upcoming events",
+    "slides": {
+      "welcome": {
+        "eyebrow": "Welcome",
+        "title": "An open house in the heart of Maputo",
+        "description": "For 27 years we have gathered families to worship, learn and serve. Come as you are — there is always room for you."
+      },
+      "sustainable": {
+        "eyebrow": "A sustainable church",
+        "title": "A church that sustains itself and its community",
+        "description": "Community farm, store and trade courses: what comes in goes back out as service, with the books in plain sight."
+      },
+      "community": {
+        "eyebrow": "Serve",
+        "title": "Faith is measured by what we do for our neighbour",
+        "description": "Soup kitchen, health post and after-school support. Join the projects changing our neighbourhood."
+      }
+    }
+  },
+  "quickAccess": {
+    "items": {
+      "services": {
+        "title": "Service times",
+        "description": "Sundays at 09:00 and 17:00, plus midweek gatherings."
+      },
+      "events": {
+        "title": "Upcoming events",
+        "description": "Conferences, vigils and gatherings open to the whole city."
+      },
+      "watch": {
+        "title": "Listen to sermons",
+        "description": "Messages in video, audio and text to revisit during the week."
+      },
+      "give": {
+        "title": "Give",
+        "description": "Tithes, offerings and campaigns via M-Pesa, e-Mola or mKesh."
+      }
+    }
+  },
+  "about": {
+    "eyebrow": "Our story",
+    "title": "A community growing with the city",
+    "description": "We started in 1998 in a borrowed room, with twelve families. Today we are more than a thousand people and we keep the same simple idea: a church that cares for those inside and for everyone who walks past the door.",
+    "paragraphs": {
+      "first": "The building on Julius Nyerere Avenue was raised by the community itself, brick by brick, between 2004 and 2009. It is used every day of the week — for services, classes, rehearsals and neighbourhood meetings.",
+      "second": "Since 2019 we have invested in projects that generate their own income: the community farm, the craft store and the trade courses. The goal is not to depend on offerings alone in order to serve those in need."
+    },
+    "highlights": {
+      "open": "Building open Monday to Sunday",
+      "transparency": "Accounts published every quarter",
+      "community": "Eight active neighbourhood projects",
+      "languages": "Services in Portuguese and Changana"
+    },
+    "stats": {
+      "members": "Active members",
+      "yearsServing": "Years serving",
+      "ministries": "Ministries",
+      "projects": "Social projects"
+    },
+    "values": {
+      "title": "What we believe",
+      "description": "Three commitments that guide every decision the church makes.",
+      "items": {
+        "faith": {
+          "title": "Faith with feet on the ground",
+          "description": "The Bible taught plainly and applied to everyday life in Maputo."
+        },
+        "stewardship": {
+          "title": "Good stewardship",
+          "description": "Every metical that comes in has a known destination and published accounts."
+        },
+        "service": {
+          "title": "Service to the neighbourhood",
+          "description": "The church also exists for those who have never set foot in it."
+        }
+      }
+    },
+    "schedule": {
+      "title": "Service times",
+      "description": "Every gathering is open. No sign-up needed.",
+      "days": {
+        "sunday": "Sunday",
+        "wednesday": "Wednesday",
+        "friday": "Friday"
+      },
+      "items": {
+        "sundayMain": "Main service",
+        "sundayEvening": "Afternoon service",
+        "wednesday": "Bible study",
+        "friday": "Night of prayer"
+      },
+      "duration": "Duration"
+    },
+    "team": {
+      "title": "Leadership",
+      "description": "The people who carry the church day to day.",
+      "roles": {
+        "pastorSamuel": "Lead pastor",
+        "pastoraLidia": "Teaching pastor",
+        "deaconJoao": "Deacon and group coordinator",
+        "treasurerAna": "Treasurer"
+      }
+    }
+  },
+  "ministries": {
+    "eyebrow": "Get involved",
+    "title": "There is a place for you",
+    "description": "Twelve ministries where you can serve, learn and make friends. Join any of them — just show up.",
+    "note": "Want to try a ministry? Talk to us on your way out after the service.",
+    "items": {
+      "worship": {
+        "title": "Worship",
+        "description": "Choir, band and sound team"
+      },
+      "youth": {
+        "title": "Youth",
+        "description": "Ages 15 to 25"
+      },
+      "children": {
+        "title": "Children",
+        "description": "Sundays, during the service"
+      },
+      "women": {
+        "title": "Women",
+        "description": "Gatherings and mutual support"
+      },
+      "men": {
+        "title": "Men",
+        "description": "Trade and prayer groups"
+      },
+      "smallGroups": {
+        "title": "Home groups",
+        "description": "Twelve groups across the city"
+      },
+      "socialAction": {
+        "title": "Social action",
+        "description": "Kitchen and family support"
+      },
+      "marriage": {
+        "title": "Couples",
+        "description": "Preparation and follow-up"
+      }
+    }
+  },
+  "events": {
+    "eyebrow": "Calendar",
+    "title": "Upcoming events",
+    "description": "Conferences, vigils and open gatherings. Some require a ticket; most are free to attend.",
+    "allEvents": "All events",
+    "upcoming": "Next up",
+    "noEvents": "No events scheduled yet. Check back in a few days.",
+    "ticket": "Get a ticket",
+    "attend": "I want to attend",
+    "backToEvents": "Back to events",
+    "when": "When",
+    "where": "Where",
+    "price": "Entry",
+    "capacity": "Seats",
+    "capacityValue": "{count} seats",
+    "share": "Share",
+    "categories": {
+      "worship": "Service",
+      "conference": "Conference",
+      "community": "Community",
+      "training": "Training"
+    },
+    "locations": {
+      "mainTemple": "Main hall",
+      "courtyard": "Church courtyard",
+      "annex": "Annex room",
+      "offsite": "Off-site"
+    },
+    "items": {
+      "christmasNight": {
+        "title": "Christmas Night",
+        "description": "Choir cantata, a short message and a shared supper with the whole community.",
+        "longDescription": "A night for the whole family. The choir performs the Christmas cantata, there is a short message and then we share supper in the courtyard. Bring whoever you like — there is always an extra seat."
+      },
+      "newYearVigil": {
+        "title": "New Year vigil",
+        "description": "We enter the new year in prayer, with testimonies and worship until dawn.",
+        "longDescription": "We start at 21:00 with worship, followed by testimonies from the past year, and we cross into the new year in prayer. Return transport is arranged for the more distant neighbourhoods."
+      },
+      "youthConference": {
+        "title": "Youth Conference",
+        "description": "Two days of teaching, workshops and music for young people aged 15 to 25.",
+        "longDescription": "Two days with guest speakers, practical workshops (finances, trades, communication) and a Saturday night concert. The ticket includes lunch on both days and workshop materials."
+      },
+      "communityDay": {
+        "title": "Community Day",
+        "description": "Free check-ups, haircuts, school support and lunch for the neighbourhood.",
+        "longDescription": "A full Saturday serving the neighbourhood: blood pressure and diabetes screening, haircuts, tutoring for primary school children and lunch for everyone. Volunteers welcome — sign up at the office."
+      },
+      "leadershipTraining": {
+        "title": "Leadership training",
+        "description": "An intensive day for home group leaders and ministry heads.",
+        "longDescription": "Required training for anyone leading a home group or a ministry: pastoral care, conflict resolution and handling group finances. Manual and lunch included."
+      },
+      "marriageRetreat": {
+        "title": "Couples retreat",
+        "description": "Three days out of the city for couples who need to stop and talk.",
+        "longDescription": "Three days in Macaneta, with morning sessions, free afternoons and evenings for conversation. The price covers lodging, meals and transport. Support is available for couples who cannot afford it — talk to the office."
+      }
+    }
+  },
+  "sermons": {
+    "eyebrow": "Content",
+    "title": "Sermons and studies",
+    "description": "Messages from recent services and studies for home groups. Listen, watch or read.",
+    "allContent": "All content",
+    "latest": "Most recent",
+    "watch": "Watch",
+    "listen": "Listen",
+    "read": "Read",
+    "minutes": "{count} min",
+    "notAvailable": "Available soon",
+    "notAvailableNote": "The files are being prepared. In the meantime, messages are delivered live on Sundays.",
+    "media": {
+      "video": "Video",
+      "audio": "Audio",
+      "text": "Text"
+    },
+    "series": {
+      "stewardship": "Series: Good stewardship",
+      "family": "Series: Family",
+      "bibleStudy": "Bible study"
+    },
+    "items": {
+      "faithfulInLittle": {
+        "title": "Faithful with little",
+        "description": "What we do with little defines what will be entrusted to us."
+      },
+      "workAndWorship": {
+        "title": "Work is worship too",
+        "description": "There is no divide between what we do at church and what we do on Monday."
+      },
+      "generousCommunity": {
+        "title": "A generous community",
+        "description": "How sharing sustained the first churches — and still does."
+      },
+      "familyThatPrays": {
+        "title": "The family that prays",
+        "description": "Simple habits to keep prayer alive at home."
+      },
+      "raisingChildren": {
+        "title": "Raising children in Maputo",
+        "description": "Hard conversations, school, phones and faith."
+      },
+      "studyRomans": {
+        "title": "Study of Romans",
+        "description": "A twelve-part guide for home groups."
+      }
+    },
+    "speakers": {
+      "pastorSamuel": "Ps. Samuel Mabjaia",
+      "pastoraLidia": "Ps. Lidia Chissano",
+      "deaconJoao": "Dcn. Joao Tembe"
+    }
+  },
+  "courses": {
+    "eyebrow": "Learn",
+    "title": "Church courses",
+    "description": "Biblical training and practical trade courses. Some are free; the paid ones help sustain the school.",
+    "enroll": "Enrol",
+    "lessons": "{count} lessons",
+    "weeks": "{count} weeks",
+    "free": "Free",
+    "levels": {
+      "intro": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "schedules": {
+      "sundayAfternoon": "Sundays, 15:00",
+      "saturdayMorning": "Saturdays, 09:00",
+      "saturdayAfternoon": "Saturdays, 14:00",
+      "wednesdayEvening": "Wednesdays, 18:30",
+      "fridayEvening": "Fridays, 18:30"
+    },
+    "items": {
+      "newBelievers": {
+        "title": "First steps",
+        "description": "For those just starting: the essentials of faith, unhurried and jargon-free."
+      },
+      "baptismClass": {
+        "title": "Baptism preparation",
+        "description": "Four sessions before baptism, with open conversation."
+      },
+      "familyFinances": {
+        "title": "Family finances",
+        "description": "Budgeting, debt and saving in the Mozambican context. Workbook included."
+      },
+      "entrepreneurship": {
+        "title": "Starting a business",
+        "description": "From plan to first customer, for anyone opening a stall or workshop."
+      },
+      "biblicalLeadership": {
+        "title": "Biblical leadership",
+        "description": "Long-form training for group leaders and future deacons."
+      },
+      "worshipSchool": {
+        "title": "Worship school",
+        "description": "Music theory, instrument and team life for those serving in worship."
+      }
+    }
+  },
+  "store": {
+    "eyebrow": "Store",
+    "title": "Church store",
+    "description": "Books, crafts and produce from the farm. What you buy here funds the social projects.",
+    "buy": "Order",
+    "outOfStock": "Out of stock",
+    "allProducts": "All products",
+    "orderNote": "Orders are collected at the church office. Online payment arrives with the next phase of the platform.",
+    "categories": {
+      "books": "Books and music",
+      "apparel": "Clothing",
+      "crafts": "Crafts",
+      "food": "Food"
+    },
+    "items": {
+      "devotional": {
+        "title": "Daily devotional",
+        "description": "365 short meditations written by the pastoral team."
+      },
+      "studyBible": {
+        "title": "Study Bible",
+        "description": "Portuguese edition with notes and maps."
+      },
+      "choirShirt": {
+        "title": "Choir shirt",
+        "description": "Cotton, hand-embroidered by the women's ministry."
+      },
+      "capulanaBag": {
+        "title": "Capulana bag",
+        "description": "Made by the artisans of the social action group."
+      },
+      "beadedBracelet": {
+        "title": "Beaded bracelet",
+        "description": "Made by the young people in the trade project."
+      },
+      "honeyJar": {
+        "title": "Farm honey",
+        "description": "500 g jar, harvested at the community apiary."
+      },
+      "cashewPack": {
+        "title": "Cashew nuts",
+        "description": "250 g pack, roasted and packed by the cooperative."
+      },
+      "worshipAlbum": {
+        "title": "Choir album",
+        "description": "Twelve songs recorded live in the main hall."
+      }
+    }
+  },
+  "giving": {
+    "eyebrow": "Give",
+    "title": "Your giving stays in plain sight",
+    "description": "Tithes, offerings and campaigns. We publish the accounts every quarter — you can follow where every metical goes.",
+    "chooseAmount": "Suggested amount",
+    "otherAmount": "Other amount",
+    "howTo": "How to give",
+    "methodsTitle": "Accepted methods",
+    "reference": "Reference",
+    "note": "Paying directly on the site arrives with the next phase of the platform. For now, use one of the numbers above and keep the confirmation.",
+    "receiptNote": "Need a receipt? Send the confirmation to the church office and we will issue it the same day.",
+    "purposes": {
+      "tithe": {
+        "title": "Tithe",
+        "description": "The regular giving of members, the base of the church's upkeep."
+      },
+      "offering": {
+        "title": "Offering",
+        "description": "Any amount, at any time, for the general work of the church."
+      },
+      "campaign": {
+        "title": "Campaign",
+        "description": "For a specific project: the farm, the health post or the soup kitchen."
+      }
+    },
+    "methods": {
+      "mpesa": "M-Pesa",
+      "emola": "e-Mola",
+      "mkesh": "mKesh",
+      "bank": "Bank transfer"
+    },
+    "steps": {
+      "title": "Three steps",
+      "first": "Pick a method and dial the number on your phone.",
+      "second": "Enter the amount and confirm with your PIN.",
+      "third": "Keep the confirmation message — it is your receipt."
+    }
+  },
+  "projects": {
+    "eyebrow": "Sustainability",
+    "title": "Projects under way",
+    "description": "The church generates part of what it needs and returns the rest to the community. These are the projects open right now.",
+    "raised": "Raised",
+    "goal": "Goal",
+    "completed": "Completed",
+    "support": "Support this project",
+    "items": {
+      "communityFarm": {
+        "title": "Community farm",
+        "description": "Two hectares worked by twenty families. Half the harvest goes to the soup kitchen."
+      },
+      "soupKitchen": {
+        "title": "Soup kitchen",
+        "description": "A hundred meals a day for neighbourhood children, Monday to Friday."
+      },
+      "healthPost": {
+        "title": "Health post",
+        "description": "Consultation and screening room, open two mornings a week."
+      },
+      "templeRoof": {
+        "title": "Main hall roof",
+        "description": "Full roof replacement, completed with the support of 300 families."
+      }
+    },
+    "transparency": {
+      "title": "Where the money goes",
+      "description": "Average distribution over the past year. The full report is available at the church office.",
+      "items": {
+        "ministries": "Ministries and services",
+        "community": "Social projects",
+        "operations": "Running costs and upkeep",
+        "reserve": "Reserve"
+      }
+    }
+  },
+  "contact": {
+    "eyebrow": "Contact",
+    "title": "Come and visit us",
+    "description": "The office is open Monday to Friday, 08:00 to 17:00. On Sundays we are happy to talk after the service.",
+    "addressTitle": "Address",
+    "phonesTitle": "Phones",
+    "emailsTitle": "Email",
+    "hoursTitle": "Office hours",
+    "hoursValue": "Monday to Friday, 08:00 - 17:00",
+    "directions": "View on the map",
+    "visitTitle": "First time?",
+    "visitDescription": "Arrive ten minutes before the service and look for the welcome team at the entrance. We will save you a seat.",
+    "socialTitle": "Follow us"
+  },
+  "callToAction": {
+    "title": "The next gathering is Sunday at 09:00",
+    "description": "No sign-up and no special clothes needed. Bring whoever you like.",
+    "primary": "How to get here",
+    "secondary": "Talk to us"
+  },
+  "footer": {
+    "tagline": "A church that sustains itself and serves the city of Maputo.",
+    "groups": {
+      "church": "The church",
+      "participate": "Get involved"
+    },
+    "contactTitle": "Contact",
+    "rights": "All rights reserved.",
+    "developedBy": "Developed by"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The address you followed does not exist or has moved.",
+    "action": "Back to home"
+  },
+  "pages": {
+    "about": {
+      "metaTitle": "The church",
+      "metaDescription": "The story, values, service times and leadership of Vida Nova Church in Maputo."
+    },
+    "events": {
+      "metaTitle": "Events",
+      "metaDescription": "Conferences, vigils and open gatherings at Vida Nova Church."
+    },
+    "content": {
+      "metaTitle": "Content",
+      "metaDescription": "Sermons, Bible studies and material for home groups."
+    },
+    "courses": {
+      "metaTitle": "Courses",
+      "metaDescription": "Biblical training and practical trade courses at Vida Nova Church."
+    },
+    "store": {
+      "metaTitle": "Store",
+      "metaDescription": "Books, crafts and produce from the community farm."
+    },
+    "giving": {
+      "metaTitle": "Give",
+      "metaDescription": "Tithes, offerings and campaigns via M-Pesa, e-Mola or mKesh."
+    },
+    "contact": {
+      "metaTitle": "Contact",
+      "metaDescription": "Address, phone numbers and opening hours of Vida Nova Church in Maputo."
+    }
+  },
+  "theme": {
+    "toDark": "Switch to dark theme",
+    "toLight": "Switch to light theme"
+  }
+}

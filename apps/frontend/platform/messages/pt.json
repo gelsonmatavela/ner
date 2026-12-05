@@ -1,0 +1,537 @@
+{
+  "metadata": {
+    "title": "Igreja Vida Nova | Maputo",
+    "description": "Comunidade cristã em Maputo. Cultos, eventos, cursos e projectos que sustentam a igreja e servem a cidade.",
+    "siteName": "Igreja Vida Nova"
+  },
+  "common": {
+    "skipToContent": "Saltar para o conteúdo",
+    "logoAlt": "Igreja Vida Nova",
+    "viewAll": "Ver todos",
+    "learnMore": "Saber mais",
+    "details": "Ver detalhes",
+    "backToHome": "Voltar à página inicial",
+    "comingSoon": "Em breve",
+    "free": "Entrada livre",
+    "from": "desde",
+    "demoContent": "Conteúdo de demonstração",
+    "backToTop": "Voltar ao topo"
+  },
+  "navigation": {
+    "mainLabel": "Navegação principal",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu",
+    "menu": "Menu",
+    "home": "Início",
+    "about": "A igreja",
+    "events": "Eventos",
+    "content": "Conteúdo",
+    "courses": "Cursos",
+    "store": "Loja",
+    "contact": "Contactos",
+    "donate": "Doar",
+    "language": "Mudar de idioma"
+  },
+  "hero": {
+    "carouselLabel": "Destaques da igreja",
+    "primaryAction": "Fazer uma doação",
+    "secondaryAction": "Ver próximos eventos",
+    "slides": {
+      "welcome": {
+        "eyebrow": "Bem-vindo",
+        "title": "Uma casa aberta no coração de Maputo",
+        "description": "Há 27 anos a reunir famílias para adorar, aprender e servir. Venha como está — há sempre lugar para si."
+      },
+      "sustainable": {
+        "eyebrow": "Igreja sustentável",
+        "title": "Uma igreja que se sustenta e sustenta a comunidade",
+        "description": "Machamba comunitária, loja e cursos de ofício: o que entra volta em forma de serviço, com contas à vista."
+      },
+      "community": {
+        "eyebrow": "Servir",
+        "title": "A fé mede-se pelo que fazemos pelo próximo",
+        "description": "Cozinha social, posto de saúde e apoio escolar. Participe nos projectos que estão a mudar o bairro."
+      }
+    }
+  },
+  "quickAccess": {
+    "items": {
+      "services": {
+        "title": "Horários dos cultos",
+        "description": "Domingos às 09:00 e 17:00, mais encontros a meio da semana."
+      },
+      "events": {
+        "title": "Próximos eventos",
+        "description": "Conferências, vigílias e encontros abertos a toda a cidade."
+      },
+      "watch": {
+        "title": "Ouvir pregações",
+        "description": "Mensagens em vídeo, áudio e texto para rever durante a semana."
+      },
+      "give": {
+        "title": "Contribuir",
+        "description": "Dízimos, ofertas e campanhas por M-Pesa, e-Mola ou mKesh."
+      }
+    }
+  },
+  "about": {
+    "eyebrow": "A nossa história",
+    "title": "Uma comunidade que cresce com a cidade",
+    "description": "Começámos em 1998 numa sala emprestada, com doze famílias. Hoje somos mais de mil pessoas e continuamos com a mesma ideia simples: uma igreja que cuida de quem está dentro e de quem passa à porta.",
+    "paragraphs": {
+      "first": "O templo da Avenida Julius Nyerere foi construído pela própria comunidade, tijolo a tijolo, entre 2004 e 2009. É usado todos os dias da semana — para cultos, aulas, ensaios e reuniões de bairro.",
+      "second": "Desde 2019 investimos em projectos que geram renda própria: a machamba comunitária, a loja de artesanato e os cursos de ofício. O objectivo é não depender apenas das ofertas para servir quem precisa."
+    },
+    "highlights": {
+      "open": "Templo aberto de segunda a domingo",
+      "transparency": "Contas publicadas todos os trimestres",
+      "community": "Oito projectos activos no bairro",
+      "languages": "Cultos em português e changana"
+    },
+    "stats": {
+      "members": "Membros activos",
+      "yearsServing": "Anos ao serviço",
+      "ministries": "Ministérios",
+      "projects": "Projectos sociais"
+    },
+    "values": {
+      "title": "No que acreditamos",
+      "description": "Três compromissos que orientam todas as decisões da igreja.",
+      "items": {
+        "faith": {
+          "title": "Fé com os pés na terra",
+          "description": "A Bíblia ensinada de forma clara e aplicada ao dia-a-dia de quem vive em Maputo."
+        },
+        "stewardship": {
+          "title": "Boa administração",
+          "description": "Cada metical que entra tem destino conhecido e contas publicadas."
+        },
+        "service": {
+          "title": "Serviço ao bairro",
+          "description": "A igreja existe também para quem nunca entrou nela."
+        }
+      }
+    },
+    "schedule": {
+      "title": "Horários",
+      "description": "Todos os encontros são abertos. Não é preciso inscrição.",
+      "days": {
+        "sunday": "Domingo",
+        "wednesday": "Quarta-feira",
+        "friday": "Sexta-feira"
+      },
+      "items": {
+        "sundayMain": "Culto principal",
+        "sundayEvening": "Culto da tarde",
+        "wednesday": "Estudo bíblico",
+        "friday": "Noite de oração"
+      },
+      "duration": "Duração"
+    },
+    "team": {
+      "title": "Liderança",
+      "description": "Quem responde pela igreja no dia-a-dia.",
+      "roles": {
+        "pastorSamuel": "Pastor principal",
+        "pastoraLidia": "Pastora de ensino",
+        "deaconJoao": "Diácono e coordenador de grupos",
+        "treasurerAna": "Tesoureira"
+      }
+    }
+  },
+  "ministries": {
+    "eyebrow": "Participar",
+    "title": "Há um lugar para si",
+    "description": "Doze ministérios onde pode servir, aprender e criar amizades. Entre em qualquer um — só é preciso aparecer.",
+    "note": "Quer experimentar um ministério? Fale connosco à saída do culto.",
+    "items": {
+      "worship": {
+        "title": "Louvor",
+        "description": "Coro, banda e equipa de som"
+      },
+      "youth": {
+        "title": "Juventude",
+        "description": "Dos 15 aos 25 anos"
+      },
+      "children": {
+        "title": "Crianças",
+        "description": "Domingos, durante o culto"
+      },
+      "women": {
+        "title": "Mulheres",
+        "description": "Encontros e apoio mútuo"
+      },
+      "men": {
+        "title": "Homens",
+        "description": "Grupos de ofício e oração"
+      },
+      "smallGroups": {
+        "title": "Grupos de casa",
+        "description": "Doze grupos pelos bairros"
+      },
+      "socialAction": {
+        "title": "Acção social",
+        "description": "Cozinha e apoio a famílias"
+      },
+      "marriage": {
+        "title": "Casais",
+        "description": "Preparação e acompanhamento"
+      }
+    }
+  },
+  "events": {
+    "eyebrow": "Agenda",
+    "title": "Próximos eventos",
+    "description": "Conferências, vigílias e encontros abertos. Alguns exigem bilhete; a maioria é de entrada livre.",
+    "allEvents": "Todos os eventos",
+    "upcoming": "A seguir",
+    "noEvents": "Ainda não há eventos marcados. Volte dentro de dias.",
+    "ticket": "Quero bilhete",
+    "attend": "Quero participar",
+    "backToEvents": "Voltar aos eventos",
+    "when": "Quando",
+    "where": "Onde",
+    "price": "Entrada",
+    "capacity": "Lugares",
+    "capacityValue": "{count} lugares",
+    "share": "Partilhar",
+    "categories": {
+      "worship": "Culto",
+      "conference": "Conferência",
+      "community": "Comunidade",
+      "training": "Formação"
+    },
+    "locations": {
+      "mainTemple": "Templo principal",
+      "courtyard": "Pátio da igreja",
+      "annex": "Sala anexa",
+      "offsite": "Fora das instalações"
+    },
+    "items": {
+      "christmasNight": {
+        "title": "Noite de Natal",
+        "description": "Cantata do coro, mensagem curta e ceia partilhada com toda a comunidade.",
+        "longDescription": "Uma noite para a família inteira. O coro apresenta a cantata de Natal, há uma mensagem curta e depois partilhamos a ceia no pátio. Traga quem quiser — há sempre mesa a mais."
+      },
+      "newYearVigil": {
+        "title": "Vigília de fim de ano",
+        "description": "Entramos no ano novo em oração, com testemunhos e louvor até de madrugada.",
+        "longDescription": "Começamos às 21:00 com louvor, seguem-se testemunhos do ano que passou e entramos no ano novo em oração. Há transporte de regresso organizado para os bairros mais distantes."
+      },
+      "youthConference": {
+        "title": "Conferência da Juventude",
+        "description": "Dois dias de ensino, oficinas e música para jovens dos 15 aos 25 anos.",
+        "longDescription": "Dois dias com oradores convidados, oficinas práticas (finanças, ofício, comunicação) e um concerto no sábado à noite. O bilhete inclui almoço nos dois dias e o material das oficinas."
+      },
+      "communityDay": {
+        "title": "Dia da Comunidade",
+        "description": "Consultas gratuitas, corte de cabelo, apoio escolar e almoço para o bairro.",
+        "longDescription": "Um sábado inteiro ao serviço do bairro: rastreio de tensão e diabetes, corte de cabelo, explicações para crianças do primário e almoço para todos. Voluntários bem-vindos — inscreva-se na secretaria."
+      },
+      "leadershipTraining": {
+        "title": "Formação de líderes",
+        "description": "Dia intensivo para líderes de grupos de casa e responsáveis de ministério.",
+        "longDescription": "Formação obrigatória para quem lidera um grupo de casa ou um ministério: cuidado pastoral, resolução de conflitos e gestão do dinheiro do grupo. Inclui manual e almoço."
+      },
+      "marriageRetreat": {
+        "title": "Retiro de casais",
+        "description": "Três dias fora da cidade para casais que querem parar e conversar.",
+        "longDescription": "Três dias na Macaneta, com sessões de manhã, tarde livre e noites de conversa. O valor cobre alojamento, refeições e transporte. Há apoio para casais que não consigam pagar — fale com a secretaria."
+      }
+    }
+  },
+  "sermons": {
+    "eyebrow": "Conteúdo",
+    "title": "Pregações e estudos",
+    "description": "Mensagens dos últimos cultos e estudos para os grupos de casa. Ouça, veja ou leia.",
+    "allContent": "Todo o conteúdo",
+    "latest": "Mais recentes",
+    "watch": "Ver",
+    "listen": "Ouvir",
+    "read": "Ler",
+    "minutes": "{count} min",
+    "notAvailable": "Disponível em breve",
+    "notAvailableNote": "Os ficheiros estão a ser preparados. Entretanto, as mensagens são transmitidas aos domingos no templo.",
+    "media": {
+      "video": "Vídeo",
+      "audio": "Áudio",
+      "text": "Texto"
+    },
+    "series": {
+      "stewardship": "Série: Boa administração",
+      "family": "Série: Família",
+      "bibleStudy": "Estudo bíblico"
+    },
+    "items": {
+      "faithfulInLittle": {
+        "title": "Fiel no pouco",
+        "description": "O que fazemos com o pouco define o que nos será confiado."
+      },
+      "workAndWorship": {
+        "title": "Trabalho também é adoração",
+        "description": "Não há separação entre o que se faz na igreja e o que se faz na segunda-feira."
+      },
+      "generousCommunity": {
+        "title": "Uma comunidade generosa",
+        "description": "Como a partilha sustentou as primeiras igrejas — e ainda sustenta."
+      },
+      "familyThatPrays": {
+        "title": "A família que ora",
+        "description": "Hábitos simples para manter a oração viva em casa."
+      },
+      "raisingChildren": {
+        "title": "Criar filhos em Maputo",
+        "description": "Conversas difíceis, escola, telemóvel e fé."
+      },
+      "studyRomans": {
+        "title": "Estudo de Romanos",
+        "description": "Guia em doze partes para os grupos de casa."
+      }
+    },
+    "speakers": {
+      "pastorSamuel": "Pr. Samuel Mabjaia",
+      "pastoraLidia": "Pra. Lídia Chissano",
+      "deaconJoao": "Diác. João Tembe"
+    }
+  },
+  "courses": {
+    "eyebrow": "Aprender",
+    "title": "Cursos da igreja",
+    "description": "Formação bíblica e cursos práticos de ofício. Alguns são gratuitos; os pagos ajudam a sustentar a escola.",
+    "enroll": "Inscrever-me",
+    "lessons": "{count} aulas",
+    "weeks": "{count} semanas",
+    "free": "Gratuito",
+    "levels": {
+      "intro": "Iniciação",
+      "intermediate": "Intermédio",
+      "advanced": "Avançado"
+    },
+    "schedules": {
+      "sundayAfternoon": "Domingos, 15:00",
+      "saturdayMorning": "Sábados, 09:00",
+      "saturdayAfternoon": "Sábados, 14:00",
+      "wednesdayEvening": "Quartas, 18:30",
+      "fridayEvening": "Sextas, 18:30"
+    },
+    "items": {
+      "newBelievers": {
+        "title": "Primeiros passos",
+        "description": "Para quem começou agora: o essencial da fé, sem pressa e sem jargão."
+      },
+      "baptismClass": {
+        "title": "Preparação para o baptismo",
+        "description": "Quatro encontros antes do baptismo, com conversa aberta."
+      },
+      "familyFinances": {
+        "title": "Finanças da família",
+        "description": "Orçamento, dívida e poupança no contexto moçambicano. Com caderno de exercícios."
+      },
+      "entrepreneurship": {
+        "title": "Começar um negócio",
+        "description": "Do plano ao primeiro cliente, para quem quer montar banca ou oficina."
+      },
+      "biblicalLeadership": {
+        "title": "Liderança bíblica",
+        "description": "Formação longa para líderes de grupo e futuros diáconos."
+      },
+      "worshipSchool": {
+        "title": "Escola de louvor",
+        "description": "Teoria musical, instrumento e vida de equipa para quem serve no louvor."
+      }
+    }
+  },
+  "store": {
+    "eyebrow": "Loja",
+    "title": "Loja da igreja",
+    "description": "Livros, artesanato e produtos da machamba. O que compra aqui financia os projectos sociais.",
+    "buy": "Encomendar",
+    "outOfStock": "Esgotado",
+    "allProducts": "Todos os produtos",
+    "orderNote": "As encomendas são levantadas na secretaria. O pagamento online chega com a próxima fase da plataforma.",
+    "categories": {
+      "books": "Livros e música",
+      "apparel": "Vestuário",
+      "crafts": "Artesanato",
+      "food": "Alimentação"
+    },
+    "items": {
+      "devotional": {
+        "title": "Devocional diário",
+        "description": "365 meditações curtas escritas pela equipa pastoral."
+      },
+      "studyBible": {
+        "title": "Bíblia de estudo",
+        "description": "Edição em português com notas e mapas."
+      },
+      "choirShirt": {
+        "title": "Camisa do coro",
+        "description": "Algodão, bordada à mão pelo ministério de mulheres."
+      },
+      "capulanaBag": {
+        "title": "Bolsa de capulana",
+        "description": "Feita pelas artesãs do grupo de acção social."
+      },
+      "beadedBracelet": {
+        "title": "Pulseira de missangas",
+        "description": "Trabalho dos jovens do projecto de ofício."
+      },
+      "honeyJar": {
+        "title": "Mel da machamba",
+        "description": "Frasco de 500 g, colhido no apiário comunitário."
+      },
+      "cashewPack": {
+        "title": "Castanha de caju",
+        "description": "Pacote de 250 g, torrada e embalada pela cooperativa."
+      },
+      "worshipAlbum": {
+        "title": "Álbum do coro",
+        "description": "Doze canções gravadas ao vivo no templo."
+      }
+    }
+  },
+  "giving": {
+    "eyebrow": "Contribuir",
+    "title": "A sua contribuição fica à vista",
+    "description": "Dízimos, ofertas e campanhas. Publicamos as contas todos os trimestres — pode acompanhar para onde vai cada metical.",
+    "chooseAmount": "Valor sugerido",
+    "otherAmount": "Outro valor",
+    "howTo": "Como contribuir",
+    "methodsTitle": "Métodos aceites",
+    "reference": "Referência",
+    "note": "O pagamento directo no site chega com a próxima fase da plataforma. Por agora, use um dos números acima e guarde o comprovativo.",
+    "receiptNote": "Precisa de recibo? Envie o comprovativo para a secretaria e emitimos no próprio dia.",
+    "purposes": {
+      "tithe": {
+        "title": "Dízimo",
+        "description": "Contribuição regular dos membros, base do sustento da igreja."
+      },
+      "offering": {
+        "title": "Oferta",
+        "description": "Valor livre, em qualquer altura, para o trabalho geral da igreja."
+      },
+      "campaign": {
+        "title": "Campanha",
+        "description": "Para um projecto concreto: machamba, posto de saúde ou cozinha social."
+      }
+    },
+    "methods": {
+      "mpesa": "M-Pesa",
+      "emola": "e-Mola",
+      "mkesh": "mKesh",
+      "bank": "Transferência bancária"
+    },
+    "steps": {
+      "title": "Três passos",
+      "first": "Escolha o método e marque o número no telemóvel.",
+      "second": "Indique o valor e confirme com o seu PIN.",
+      "third": "Guarde a mensagem de confirmação — serve de comprovativo."
+    }
+  },
+  "projects": {
+    "eyebrow": "Sustentabilidade",
+    "title": "Projectos em curso",
+    "description": "A igreja gera parte do que precisa e devolve o resto à comunidade. Estes são os projectos abertos neste momento.",
+    "raised": "Angariado",
+    "goal": "Meta",
+    "completed": "Concluído",
+    "support": "Apoiar este projecto",
+    "items": {
+      "communityFarm": {
+        "title": "Machamba comunitária",
+        "description": "Dois hectares cultivados por vinte famílias. Metade da colheita vai para a cozinha social."
+      },
+      "soupKitchen": {
+        "title": "Cozinha social",
+        "description": "Cem refeições por dia para crianças do bairro, de segunda a sexta."
+      },
+      "healthPost": {
+        "title": "Posto de saúde",
+        "description": "Sala de consultas e rastreio, aberta duas manhãs por semana."
+      },
+      "templeRoof": {
+        "title": "Cobertura do templo",
+        "description": "Substituição completa do telhado, concluída com o apoio de 300 famílias."
+      }
+    },
+    "transparency": {
+      "title": "Para onde vai o dinheiro",
+      "description": "Distribuição média do último ano. O relatório completo está disponível na secretaria.",
+      "items": {
+        "ministries": "Ministérios e cultos",
+        "community": "Projectos sociais",
+        "operations": "Funcionamento e manutenção",
+        "reserve": "Reserva"
+      }
+    }
+  },
+  "contact": {
+    "eyebrow": "Contactos",
+    "title": "Venha visitar-nos",
+    "description": "A secretaria está aberta de segunda a sexta, das 08:00 às 17:00. Aos domingos, falamos consigo à saída do culto.",
+    "addressTitle": "Morada",
+    "phonesTitle": "Telefones",
+    "emailsTitle": "Email",
+    "hoursTitle": "Secretaria",
+    "hoursValue": "Segunda a sexta, 08:00 - 17:00",
+    "directions": "Ver no mapa",
+    "visitTitle": "Primeira vez?",
+    "visitDescription": "Chegue dez minutos antes do culto e procure a equipa de acolhimento à entrada. Guardamos-lhe lugar.",
+    "socialTitle": "Siga-nos"
+  },
+  "callToAction": {
+    "title": "A próxima reunião é domingo às 09:00",
+    "description": "Não é preciso inscrição nem roupa especial. Traga quem quiser.",
+    "primary": "Como chegar",
+    "secondary": "Falar connosco"
+  },
+  "footer": {
+    "tagline": "Uma igreja que se sustenta e serve a cidade de Maputo.",
+    "groups": {
+      "church": "A igreja",
+      "participate": "Participar"
+    },
+    "contactTitle": "Contactos",
+    "rights": "Todos os direitos reservados.",
+    "developedBy": "Desenvolvido por"
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "description": "O endereço que seguiu não existe ou mudou de sítio.",
+    "action": "Voltar ao início"
+  },
+  "pages": {
+    "about": {
+      "metaTitle": "A igreja",
+      "metaDescription": "A história, os valores, os horários e a liderança da Igreja Vida Nova em Maputo."
+    },
+    "events": {
+      "metaTitle": "Eventos",
+      "metaDescription": "Conferências, vigílias e encontros abertos da Igreja Vida Nova."
+    },
+    "content": {
+      "metaTitle": "Conteúdo",
+      "metaDescription": "Pregações, estudos bíblicos e material para grupos de casa."
+    },
+    "courses": {
+      "metaTitle": "Cursos",
+      "metaDescription": "Formação bíblica e cursos práticos de ofício na Igreja Vida Nova."
+    },
+    "store": {
+      "metaTitle": "Loja",
+      "metaDescription": "Livros, artesanato e produtos da machamba comunitária."
+    },
+    "giving": {
+      "metaTitle": "Doar",
+      "metaDescription": "Dízimos, ofertas e campanhas por M-Pesa, e-Mola ou mKesh."
+    },
+    "contact": {
+      "metaTitle": "Contactos",
+      "metaDescription": "Morada, telefones e horários da Igreja Vida Nova em Maputo."
+    }
+  },
+  "theme": {
+    "toDark": "Mudar para o tema escuro",
+    "toLight": "Mudar para o tema claro"
+  }
+}
