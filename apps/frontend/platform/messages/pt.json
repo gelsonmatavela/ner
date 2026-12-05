@@ -1,12 +1,12 @@
 {
   "metadata": {
-    "title": "Igreja Vida Nova | Maputo",
-    "description": "Comunidade cristã em Maputo. Cultos, eventos, cursos e projectos que sustentam a igreja e servem a cidade.",
-    "siteName": "Igreja Vida Nova"
+    "title": "Igreja NER | Beira",
+    "description": "Comunidade cristã na Beira. Cultos, eventos, cursos e projectos que sustentam a igreja e servem a cidade.",
+    "siteName": "Igreja NER"
   },
   "common": {
     "skipToContent": "Saltar para o conteúdo",
-    "logoAlt": "Igreja Vida Nova",
+    "logoAlt": "Igreja NER",
     "viewAll": "Ver todos",
     "learnMore": "Saber mais",
     "details": "Ver detalhes",
@@ -39,7 +39,7 @@
     "slides": {
       "welcome": {
         "eyebrow": "Bem-vindo",
-        "title": "Uma casa aberta no coração de Maputo",
+        "title": "Uma casa aberta no coração da Beira",
         "description": "Há 27 anos a reunir famílias para adorar, aprender e servir. Venha como está — há sempre lugar para si.",
         "imageAlt": "Congregação de mãos levantadas durante o culto, diante da cruz iluminada"
       },
@@ -82,14 +82,14 @@
     "title": "Uma comunidade que cresce com a cidade",
     "description": "Começámos em 1998 numa sala emprestada, com doze famílias. Hoje somos mais de mil pessoas e continuamos com a mesma ideia simples: uma igreja que cuida de quem está dentro e de quem passa à porta.",
     "paragraphs": {
-      "first": "O templo da Avenida Julius Nyerere foi construído pela própria comunidade, tijolo a tijolo, entre 2004 e 2009. É usado todos os dias da semana — para cultos, aulas, ensaios e reuniões de bairro.",
+      "first": "O templo da Avenida das FPLM, no Macuti, foi construído pela própria comunidade, tijolo a tijolo, entre 2004 e 2009. É usado todos os dias da semana — para cultos, aulas, ensaios e reuniões de bairro.",
       "second": "Desde 2019 investimos em projectos que geram renda própria: a machamba comunitária, a loja de artesanato e os cursos de ofício. O objectivo é não depender apenas das ofertas para servir quem precisa."
     },
     "highlights": {
       "open": "Templo aberto de segunda a domingo",
       "transparency": "Contas publicadas todos os trimestres",
       "community": "Oito projectos activos no bairro",
-      "languages": "Cultos em português e changana"
+      "languages": "Cultos em português e sena"
     },
     "stats": {
       "members": "Membros activos",
@@ -103,7 +103,7 @@
       "items": {
         "faith": {
           "title": "Fé com os pés na terra",
-          "description": "A Bíblia ensinada de forma clara e aplicada ao dia-a-dia de quem vive em Maputo."
+          "description": "A Bíblia ensinada de forma clara e aplicada ao dia-a-dia de quem vive na Beira."
         },
         "stewardship": {
           "title": "Boa administração",
@@ -239,7 +239,7 @@
       "marriageRetreat": {
         "title": "Retiro de casais",
         "description": "Três dias fora da cidade para casais que querem parar e conversar.",
-        "longDescription": "Três dias na Macaneta, com sessões de manhã, tarde livre e noites de conversa. O valor cobre alojamento, refeições e transporte. Há apoio para casais que não consigam pagar — fale com a secretaria."
+        "longDescription": "Três dias no Savane, com sessões de manhã, tarde livre e noites de conversa. O valor cobre alojamento, refeições e transporte. Há apoio para casais que não consigam pagar — fale com a secretaria."
       }
     }
   },
@@ -283,7 +283,7 @@
         "description": "Hábitos simples para manter a oração viva em casa."
       },
       "raisingChildren": {
-        "title": "Criar filhos em Maputo",
+        "title": "Criar filhos na Beira",
         "description": "Conversas difíceis, escola, telemóvel e fé."
       },
       "studyRomans": {
@@ -489,7 +489,7 @@
     "secondary": "Falar connosco"
   },
   "footer": {
-    "tagline": "Uma igreja que se sustenta e serve a cidade de Maputo.",
+    "tagline": "Uma igreja que se sustenta e serve a cidade da Beira.",
     "groups": {
       "church": "A igreja",
       "participate": "Participar"
@@ -506,11 +506,11 @@
   "pages": {
     "about": {
       "metaTitle": "A igreja",
-      "metaDescription": "A história, os valores, os horários e a liderança da Igreja Vida Nova em Maputo."
+      "metaDescription": "A história, os valores, os horários e a liderança da Igreja NER, na Beira."
     },
     "events": {
       "metaTitle": "Eventos",
-      "metaDescription": "Conferências, vigílias e encontros abertos da Igreja Vida Nova."
+      "metaDescription": "Conferências, vigílias e encontros abertos da Igreja NER."
     },
     "content": {
       "metaTitle": "Conteúdo",
@@ -518,7 +518,7 @@
     },
     "courses": {
       "metaTitle": "Cursos",
-      "metaDescription": "Formação bíblica e cursos práticos de ofício na Igreja Vida Nova."
+      "metaDescription": "Formação bíblica e cursos práticos de ofício na Igreja NER."
     },
     "store": {
       "metaTitle": "Loja",
@@ -530,7 +530,7 @@
     },
     "contact": {
       "metaTitle": "Contactos",
-      "metaDescription": "Morada, telefones e horários da Igreja Vida Nova em Maputo."
+      "metaDescription": "Morada, telefones e horários da Igreja NER, na Beira."
     }
   },
   "theme": {

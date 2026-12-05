@@ -41,7 +41,7 @@ const { confirmPayment, createCatalogItem, createOrder } = await import('./reven
 
 const CHURCH = 'church-1';
 const CHURCH_BENEFICIARY = { id: 'ben-igreja', name: 'Igreja', isChurchDefault: true };
-const SINGER = { id: 'ben-cantor', name: 'Coro Vida Nova' };
+const SINGER = { id: 'ben-cantor', name: 'Coro NER' };
 
 /** Uma encomenda tal como o repositorio a devolveria. */
 function orderRow(overrides: Record<string, unknown> = {}) {
@@ -59,7 +59,7 @@ function orderRow(overrides: Record<string, unknown> = {}) {
     items: [
       {
         id: 'item-1',
-        description: 'Album Vida Nova',
+        description: 'Album NER',
         quantity: 1,
         unitPriceCents: 100_000,
         totalCents: 100_000,
@@ -108,7 +108,7 @@ describe('createOrder', () => {
   it('usa o preco do catalogo e ignora o que o cliente mandar', async () => {
     repository.findCatalogItemById.mockResolvedValue({
       id: 'cat-1',
-      name: 'Album Vida Nova',
+      name: 'Album NER',
       source: 'DIGITAL',
       priceCents: 100_000,
       active: true,
@@ -132,7 +132,7 @@ describe('createOrder', () => {
   it('divide a venda de musica entre o cantor e a igreja, ao centavo', async () => {
     repository.findCatalogItemById.mockResolvedValue({
       id: 'cat-1',
-      name: 'Album Vida Nova',
+      name: 'Album NER',
       source: 'DIGITAL',
       priceCents: 33_333,
       active: true,

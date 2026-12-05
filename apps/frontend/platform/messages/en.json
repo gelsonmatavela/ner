@@ -1,12 +1,12 @@
 {
   "metadata": {
-    "title": "Vida Nova Church | Maputo",
-    "description": "A Christian community in Maputo. Services, events, courses and projects that sustain the church and serve the city.",
-    "siteName": "Vida Nova Church"
+    "title": "NER Church | Beira",
+    "description": "A Christian community in Beira. Services, events, courses and projects that sustain the church and serve the city.",
+    "siteName": "NER Church"
   },
   "common": {
     "skipToContent": "Skip to content",
-    "logoAlt": "Vida Nova Church",
+    "logoAlt": "NER Church",
     "viewAll": "View all",
     "learnMore": "Learn more",
     "details": "View details",
@@ -39,7 +39,7 @@
     "slides": {
       "welcome": {
         "eyebrow": "Welcome",
-        "title": "An open house in the heart of Maputo",
+        "title": "An open house in the heart of Beira",
         "description": "For 27 years we have gathered families to worship, learn and serve. Come as you are — there is always room for you.",
         "imageAlt": "Congregation with raised hands during the service, facing the lit cross"
       },
@@ -82,14 +82,14 @@
     "title": "A community growing with the city",
     "description": "We started in 1998 in a borrowed room, with twelve families. Today we are more than a thousand people and we keep the same simple idea: a church that cares for those inside and for everyone who walks past the door.",
     "paragraphs": {
-      "first": "The building on Julius Nyerere Avenue was raised by the community itself, brick by brick, between 2004 and 2009. It is used every day of the week — for services, classes, rehearsals and neighbourhood meetings.",
+      "first": "The building on Avenida das FPLM, in Macuti, was raised by the community itself, brick by brick, between 2004 and 2009. It is used every day of the week — for services, classes, rehearsals and neighbourhood meetings.",
       "second": "Since 2019 we have invested in projects that generate their own income: the community farm, the craft store and the trade courses. The goal is not to depend on offerings alone in order to serve those in need."
     },
     "highlights": {
       "open": "Building open Monday to Sunday",
       "transparency": "Accounts published every quarter",
       "community": "Eight active neighbourhood projects",
-      "languages": "Services in Portuguese and Changana"
+      "languages": "Services in Portuguese and Sena"
     },
     "stats": {
       "members": "Active members",
@@ -103,7 +103,7 @@
       "items": {
         "faith": {
           "title": "Faith with feet on the ground",
-          "description": "The Bible taught plainly and applied to everyday life in Maputo."
+          "description": "The Bible taught plainly and applied to everyday life in Beira."
         },
         "stewardship": {
           "title": "Good stewardship",
@@ -239,7 +239,7 @@
       "marriageRetreat": {
         "title": "Couples retreat",
         "description": "Three days out of the city for couples who need to stop and talk.",
-        "longDescription": "Three days in Macaneta, with morning sessions, free afternoons and evenings for conversation. The price covers lodging, meals and transport. Support is available for couples who cannot afford it — talk to the office."
+        "longDescription": "Three days in Savane, with morning sessions, free afternoons and evenings for conversation. The price covers lodging, meals and transport. Support is available for couples who cannot afford it — talk to the office."
       }
     }
   },
@@ -283,7 +283,7 @@
         "description": "Simple habits to keep prayer alive at home."
       },
       "raisingChildren": {
-        "title": "Raising children in Maputo",
+        "title": "Raising children in Beira",
         "description": "Hard conversations, school, phones and faith."
       },
       "studyRomans": {
@@ -489,7 +489,7 @@
     "secondary": "Talk to us"
   },
   "footer": {
-    "tagline": "A church that sustains itself and serves the city of Maputo.",
+    "tagline": "A church that sustains itself and serves the city of Beira.",
     "groups": {
       "church": "The church",
       "participate": "Get involved"
@@ -506,11 +506,11 @@
   "pages": {
     "about": {
       "metaTitle": "The church",
-      "metaDescription": "The story, values, service times and leadership of Vida Nova Church in Maputo."
+      "metaDescription": "The story, values, service times and leadership of NER Church, in Beira."
     },
     "events": {
       "metaTitle": "Events",
-      "metaDescription": "Conferences, vigils and open gatherings at Vida Nova Church."
+      "metaDescription": "Conferences, vigils and open gatherings at NER Church."
     },
     "content": {
       "metaTitle": "Content",
@@ -518,7 +518,7 @@
     },
     "courses": {
       "metaTitle": "Courses",
-      "metaDescription": "Biblical training and practical trade courses at Vida Nova Church."
+      "metaDescription": "Biblical training and practical trade courses at NER Church."
     },
     "store": {
       "metaTitle": "Store",
@@ -530,7 +530,7 @@
     },
     "contact": {
       "metaTitle": "Contact",
-      "metaDescription": "Address, phone numbers and opening hours of Vida Nova Church in Maputo."
+      "metaDescription": "Address, phone numbers and opening hours of NER Church, in Beira."
     }
   },
   "theme": {

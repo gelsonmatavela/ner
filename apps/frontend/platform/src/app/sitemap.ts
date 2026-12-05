@@ -12,7 +12,7 @@ import { defaultLocale, locales } from '@/i18n/routing';
  */
 const LAST_MODIFIED = '2026-12-05';
 
-export const BASE_URL = process.env['NEXT_PUBLIC_SITE_URL'] ?? 'https://vidanova.co.mz';
+export const BASE_URL = process.env['NEXT_PUBLIC_SITE_URL'] ?? 'https://ner.co.mz';
 
 /** "/" no idioma por defeito nao leva prefixo; os outros levam. */
 function urlFor(locale: string, path: string): string {

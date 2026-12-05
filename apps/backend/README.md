@@ -71,11 +71,11 @@ BASE=http://localhost:3333/v1/churches/$CHURCH_ID
 
 # 1. registar o cantor como beneficiario
 curl -s -X POST $BASE/beneficiaries -H 'Content-Type: application/json' \
-  -d '{"kind":"ARTIST","name":"Coro Vida Nova","payoutPhone":"+258841234567"}'
+  -d '{"kind":"ARTIST","name":"Coro NER","payoutPhone":"+258841234567"}'
 
 # 2. por o album no catalogo, 70% para o cantor e 30% para a igreja
 curl -s -X POST $BASE/catalog -H 'Content-Type: application/json' -d '{
-  "source":"DIGITAL","slug":"album-vida-nova","name":"Album Vida Nova",
+  "source":"DIGITAL","slug":"album-ner","name":"Album NER",
   "priceCents":100000,
   "splits":[{"beneficiaryId":"<cantor>","basisPoints":7000},
             {"beneficiaryId":"<igreja>","basisPoints":3000}]}'

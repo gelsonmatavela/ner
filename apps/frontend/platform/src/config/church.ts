@@ -12,19 +12,19 @@ import { Facebook, Instagram, Youtube } from '@/components/ui/social-icons';
  * Toda a prosa esta em messages/pt.json e messages/en.json.
  */
 export const church = {
-  name: 'Igreja Vida Nova',
-  shortName: 'Vida Nova',
+  name: 'Igreja NER',
+  shortName: 'NER',
   /** Usado no URL da plataforma multi-igreja (/[igreja]) quando esta chegar. */
-  slug: 'vida-nova',
+  slug: 'ner',
   foundedYear: 1998,
 
   address: {
-    street: 'Av. Julius Nyerere, 1234',
-    neighbourhood: 'Bairro Polana',
-    city: 'Maputo',
-    province: 'Maputo Cidade',
+    street: 'Av. das FPLM, 1234',
+    neighbourhood: 'Bairro Macuti',
+    city: 'Beira',
+    province: 'Sofala',
     country: 'Moçambique',
-    mapsUrl: 'https://maps.google.com/?q=Av.+Julius+Nyerere+Maputo',
+    mapsUrl: 'https://maps.google.com/?q=Bairro+Macuti+Beira+Mo%C3%A7ambique',
   },
 
   phones: [
@@ -33,8 +33,8 @@ export const church = {
   ],
 
   emails: [
-    { label: 'geral@vidanova.co.mz', href: 'mailto:geral@vidanova.co.mz' },
-    { label: 'secretaria@vidanova.co.mz', href: 'mailto:secretaria@vidanova.co.mz' },
+    { label: 'geral@ner.co.mz', href: 'mailto:geral@ner.co.mz' },
+    { label: 'secretaria@ner.co.mz', href: 'mailto:secretaria@ner.co.mz' },
   ],
 
   social: [
