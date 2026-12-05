@@ -1,11 +1,12 @@
 import type { RequestHandler } from 'express';
 import { z } from 'zod';
 import { created, ok, route } from '../../http/handler.js';
-import { isAppError } from '../../lib/errors.js';
+import { isAppError, unauthenticated } from '../../lib/errors.js';
 import { logger } from '../../lib/logger.js';
 import { paginationQuerySchema } from '../../http/schemas.js';
 import {
   beneficiaryParamSchema,
+  catalogItemParamSchema,
   churchScopedParamSchema,
   confirmPaymentSchema,
   createBeneficiarySchema,
@@ -25,10 +26,12 @@ import {
   createCatalogItem,
   createOrder,
   getBeneficiaryBalance,
+  getCatalogItem,
   getOrder,
   getRevenueSummary,
   listBeneficiaries,
   listCatalogItems,
+  listMyOrders,
   listOrders,
 } from './revenue.service.js';
 import {
@@ -74,21 +77,39 @@ export const createCatalogItemController = route(
   },
 );
 
+export const getCatalogItemController = route(
+  { params: catalogItemParamSchema },
+  async ({ params }) => ok(await getCatalogItem(params.churchId, params.slug)),
+);
+
 export const listOrdersController = route(
   { params: churchScopedParamSchema, query: listOrdersQuerySchema },
   async ({ params, query }) => ok(await listOrders(params.churchId, query)),
 );
 
+/** O actor vem do token (via optionalAuth), nunca do corpo do pedido. */
+function actorFrom(req: { auth?: Express.AuthContext }) {
+  return { userId: req.auth?.userId, role: req.auth?.role };
+}
+
 export const createOrderController = route(
   { params: churchScopedParamSchema, body: createOrderSchema },
-  async ({ params, body }) => {
-    const order = await createOrder(params.churchId, body);
+  async ({ params, body }, { req }) => {
+    const order = await createOrder(params.churchId, body, actorFrom(req));
     return created(order, `/v1/churches/${params.churchId}/orders/${order.id}`);
   },
 );
 
-export const getOrderController = route({ params: orderParamSchema }, async ({ params }) =>
-  ok(await getOrder(params.churchId, params.orderId)),
+export const getOrderController = route({ params: orderParamSchema }, async ({ params }, { req }) =>
+  ok(await getOrder(params.churchId, params.orderId, actorFrom(req))),
+);
+
+export const myOrdersController = route(
+  { query: paginationQuerySchema },
+  async ({ query }, { req }) => {
+    if (!req.auth) throw unauthenticated();
+    return ok(await listMyOrders(req.auth.userId, query));
+  },
 );
 
 export const confirmPaymentController = route(

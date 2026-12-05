@@ -19,6 +19,30 @@ export const globalRateLimit = rateLimit({
 });
 
 /**
+ * Limite das rotas que aceitam palavras-passe.
+ *
+ * Cinco por minuto por IP. Nao impede um ataque distribuido, mas corta o caso
+ * comum: um guiao a correr uma lista de palavras-passe de um so sitio.
+ */
+export const authRateLimit = rateLimit({
+  windowMs: 60_000,
+  limit: 5,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  // Conta so os pedidos que falham: quem entra a primeira nao gasta quota.
+  skipSuccessfulRequests: true,
+  skip: () => isTest,
+  handler: (_req, _res, next) => {
+    next(
+      new AppError(
+        'RATE_LIMITED',
+        'Demasiadas tentativas. Aguarde um minuto antes de tentar outra vez.',
+      ),
+    );
+  },
+});
+
+/**
  * Limite das rotas que mexem dinheiro na gateway (checkout e liquidacoes).
  *
  * Apertado de proposito: cada pedido cria uma cobranca ou um pagamento REAL no

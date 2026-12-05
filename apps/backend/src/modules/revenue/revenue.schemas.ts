@@ -80,6 +80,31 @@ export const splitRuleSchema = z
   })
   .meta({ id: 'SplitRule' });
 
+/**
+ * O que ainda da para comprar.
+ *
+ * Tres situacoes diferentes, e o frontend precisa de as distinguir:
+ *   - artigo fisico   -> `remaining` sao unidades em stock
+ *   - lugar limitado  -> `remaining` sao lugares por ocupar
+ *   - sem limite      -> `remaining` e null (musica, curso online, doacao)
+ */
+export const availabilitySchema = z
+  .object({
+    kind: z.enum(['STOCK', 'SEATS', 'UNLIMITED']).meta({
+      description: 'STOCK = unidades fisicas. SEATS = lotacao. UNLIMITED = sem limite.',
+    }),
+    /** Quantos faltam. Null quando nao ha limite. */
+    remaining: z.number().int().nullable(),
+    /** Total inicial: stock inicial ou lotacao da sala. */
+    total: z.number().int().nullable(),
+    /** Quantos ja foram levados (inclui inscricoes por pagar). */
+    taken: z.number().int(),
+    soldOut: z.boolean(),
+    /** Maximo que uma pessoa pode levar de uma vez. */
+    maxPerOrder: z.number().int(),
+  })
+  .meta({ id: 'Availability', description: 'O que ainda da para comprar deste artigo.' });
+
 export const catalogItemSchema = z
   .object({
     id: idSchema,
@@ -87,16 +112,26 @@ export const catalogItemSchema = z
     slug: z.string(),
     name: z.string(),
     summary: z.string().nullable(),
+    description: z.string().nullable(),
+    imageUrl: z.string().nullable(),
     priceCents: z.number().int(),
     currency: z.string(),
     active: z.boolean(),
     startsAt: z.iso.datetime().nullable(),
+    endsAt: z.iso.datetime().nullable(),
+    location: z.string().nullable(),
     capacity: z.number().int().nullable(),
     requiresRegistration: z.boolean(),
     stock: z.number().int().nullable(),
+    availability: availabilitySchema,
     splitRules: z.array(splitRuleSchema),
   })
   .meta({ id: 'CatalogItem', description: 'Tudo o que a igreja oferece, pago ou gratuito.' });
+
+export const catalogItemParamSchema = z.object({
+  churchId: idSchema,
+  slug: z.string().min(1).max(80),
+});
 
 export const catalogItemListSchema = paginatedSchema(catalogItemSchema, 'CatalogItemList');
 
@@ -198,9 +233,15 @@ export const createOrderSchema = z
   .object({
     lines: z.array(orderLineSchema).min(1).max(50),
     method: z.enum(PAYMENT_METHODS).optional(),
+    /**
+     * Nome e telefone de quem leva. Numa doacao anonima sao o unico contacto;
+     * com sessao aberta servem so para o recibo -- a identidade vem do token.
+     *
+     * NAO ha `buyerUserId` aqui de proposito: se o cliente o pudesse enviar,
+     * podia declarar que a doacao foi de outra pessoa qualquer.
+     */
     buyerName: z.string().trim().max(120).optional(),
     buyerPhone: phoneSchema.optional(),
-    buyerUserId: idSchema.optional(),
     note: z.string().trim().max(400).optional(),
   })
   .meta({ id: 'CreateOrderInput' });
@@ -372,6 +413,7 @@ export type ConfirmPaymentInput = z.infer<typeof confirmPaymentSchema>;
 export type ListOrdersQuery = z.infer<typeof listOrdersQuerySchema>;
 export type OrderDto = z.infer<typeof orderSchema>;
 export type CatalogItemDto = z.infer<typeof catalogItemSchema>;
+export type Availability = z.infer<typeof availabilitySchema>;
 export type StartCheckoutInput = z.infer<typeof startCheckoutSchema>;
 export type CheckoutDto = z.infer<typeof checkoutSchema>;
 export type PaymentStateDto = z.infer<typeof paymentStateSchema>;

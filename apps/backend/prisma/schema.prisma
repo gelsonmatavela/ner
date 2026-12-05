@@ -315,18 +315,30 @@ model CatalogItem {
   source   RevenueSource
   slug     String
   name     String
+  /// Uma linha, para o cartao da listagem.
   summary  String?
+  /// Texto completo da pagina de detalhe. Markdown simples.
+  description String?
+  /// Fotografia do artigo, do evento ou da capa do album.
+  imageUrl    String?
 
   /// 0 = gratuito. Nunca Float: centavos inteiros.
   priceCents Int     @default(0)
   currency   String  @default("MZN")
   active     Boolean @default(true)
 
-  /// Para bilhetes e cursos: quando acontece e quantos lugares ha.
+  /// Para bilhetes e cursos: quando acontece, onde, e quantos lugares ha.
   startsAt             DateTime?
   endsAt               DateTime?
+  /// Onde acontece. Null nos artigos e nos conteudos digitais.
+  location             String?
+  /// Lotacao. Null = sem limite de lugares.
   capacity             Int?
   requiresRegistration Boolean   @default(false)
+
+  /// Quanto e que uma pessoa pode levar de uma vez. Trava o engano do
+  /// teclado (999 bilhetes) sem precisar de regra no codigo.
+  maxPerOrder Int @default(10)
 
   /// Artigos fisicos com stock. null = sem controlo de stock.
   stock Int?

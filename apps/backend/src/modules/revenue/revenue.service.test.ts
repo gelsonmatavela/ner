@@ -16,6 +16,9 @@ const repository = vi.hoisted(() => ({
   createBeneficiary: vi.fn(),
   findCatalogItems: vi.fn(),
   findCatalogItemById: vi.fn(),
+  findCatalogItemBySlug: vi.fn(),
+  countTakenByCatalogItem: vi.fn(),
+  findOrdersByBuyer: vi.fn(),
   createCatalogItem: vi.fn(),
   findOrderById: vi.fn(),
   findOrders: vi.fn(),
@@ -37,9 +40,13 @@ const tx = vi.hoisted(() => ({
 
 vi.mock('./revenue.repository.js', () => ({ revenueRepository: repository }));
 
-const { confirmPayment, createCatalogItem, createOrder } = await import('./revenue.service.js');
+const { confirmPayment, createCatalogItem, createOrder, getOrder } = await import(
+  './revenue.service.js',
+);
 
 const CHURCH = 'church-1';
+/** Comprar exige conta; so as doacoes passam sem ela. */
+const COMPRADOR = { userId: 'user-1' };
 const CHURCH_BENEFICIARY = { id: 'ben-igreja', name: 'Igreja', isChurchDefault: true };
 const SINGER = { id: 'ben-cantor', name: 'Coro NER' };
 
@@ -102,6 +109,7 @@ beforeEach(() => {
   repository.transaction.mockImplementation((handler: (t: unknown) => unknown) => handler(tx));
   tx.order.create.mockImplementation(() => orderRow());
   tx.ledgerEntry.createMany.mockResolvedValue({ count: 2 });
+  repository.countTakenByCatalogItem.mockResolvedValue(new Map());
 });
 
 describe('createOrder', () => {
@@ -113,12 +121,17 @@ describe('createOrder', () => {
       priceCents: 100_000,
       active: true,
       stock: null,
+      capacity: null,
+      endsAt: null,
+      maxPerOrder: 10,
       splitRules: [],
     });
 
-    await createOrder(CHURCH, {
-      lines: [{ catalogItemId: 'cat-1', quantity: 2, priceCents: 1 } as never],
-    });
+    await createOrder(
+      CHURCH,
+      { lines: [{ catalogItemId: 'cat-1', quantity: 2, priceCents: 1 } as never] },
+      COMPRADOR,
+    );
 
     const created = tx.order.create.mock.calls[0]![0] as {
       data: { totalCents: number; items: { create: { unitPriceCents: number }[] } };
@@ -137,6 +150,9 @@ describe('createOrder', () => {
       priceCents: 33_333,
       active: true,
       stock: null,
+      capacity: null,
+      endsAt: null,
+      maxPerOrder: 10,
       splitRules: [
         { beneficiaryId: SINGER.id, basisPoints: 7000, beneficiary: SINGER },
         {
@@ -147,7 +163,7 @@ describe('createOrder', () => {
       ],
     });
 
-    await createOrder(CHURCH, { lines: [{ catalogItemId: 'cat-1', quantity: 1 }] });
+    await createOrder(CHURCH, { lines: [{ catalogItemId: 'cat-1', quantity: 1 }] }, COMPRADOR);
 
     const created = tx.order.create.mock.calls[0]![0] as {
       data: { items: { create: { splits: { create: { amountCents: number }[] } }[] } };
@@ -185,13 +201,16 @@ describe('createOrder', () => {
       priceCents: 0,
       active: true,
       stock: null,
+      capacity: null,
+      endsAt: null,
+      maxPerOrder: 10,
       splitRules: [],
     });
     tx.order.create.mockImplementation(() =>
       orderRow({ status: 'CONFIRMED', totalCents: 0, payment: null, items: [] }),
     );
 
-    await createOrder(CHURCH, { lines: [{ catalogItemId: 'cat-livre', quantity: 1 }] });
+    await createOrder(CHURCH, { lines: [{ catalogItemId: 'cat-livre', quantity: 1 }] }, COMPRADOR);
 
     const created = tx.order.create.mock.calls[0]![0] as {
       data: { status: string; totalCents: number; payment?: unknown };
@@ -210,12 +229,17 @@ describe('createOrder', () => {
       priceCents: 35_000,
       active: true,
       stock: 2,
+      capacity: null,
+      endsAt: null,
+      maxPerOrder: 10,
       splitRules: [],
     });
 
-    const error = await createOrder(CHURCH, {
-      lines: [{ catalogItemId: 'cat-1', quantity: 5 }],
-    }).catch((e) => e);
+    const error = await createOrder(
+      CHURCH,
+      { lines: [{ catalogItemId: 'cat-1', quantity: 5 }] },
+      COMPRADOR,
+    ).catch((e) => e);
 
     expect(error).toBeInstanceOf(AppError);
     expect(error.status).toBe(409);
@@ -225,7 +249,7 @@ describe('createOrder', () => {
     repository.findCatalogItemById.mockResolvedValue(null);
 
     await expect(
-      createOrder(CHURCH, { lines: [{ catalogItemId: 'de-outra-igreja', quantity: 1 }] }),
+      createOrder(CHURCH, { lines: [{ catalogItemId: 'de-outra-igreja', quantity: 1 }] }, COMPRADOR),
     ).rejects.toMatchObject({ status: 404 });
   });
 });
@@ -348,5 +372,188 @@ describe('createCatalogItem', () => {
         splits: [{ beneficiaryId: 'intruso', basisPoints: 10_000 }],
       }),
     ).rejects.toMatchObject({ status: 400 });
+  });
+});
+
+// ---------------------------------------------------------------- conta e acesso
+
+describe('quem precisa de conta', () => {
+  function artigo(overrides: Record<string, unknown> = {}) {
+    return {
+      id: 'cat-1',
+      name: 'Mel da machamba',
+      source: 'PRODUCT',
+      priceCents: 35_000,
+      active: true,
+      stock: 10,
+      capacity: null,
+      endsAt: null,
+      maxPerOrder: 10,
+      splitRules: [],
+      ...overrides,
+    };
+  }
+
+  it('deixa doar sem conta -- e a doacao fica anonima', async () => {
+    await createOrder(CHURCH, {
+      lines: [{ donation: { purpose: 'TITHE', amountCents: 50_000 } }],
+    });
+
+    const criada = tx.order.create.mock.calls[0]![0] as { data: { buyer?: unknown } };
+    expect(criada.data.buyer).toBeUndefined();
+  });
+
+  it('liga a doacao a pessoa quando ha sessao aberta', async () => {
+    await createOrder(
+      CHURCH,
+      { lines: [{ donation: { purpose: 'TITHE', amountCents: 50_000 } }] },
+      COMPRADOR,
+    );
+
+    const criada = tx.order.create.mock.calls[0]![0] as {
+      data: { buyer: { connect: { id: string } } };
+    };
+    // Com sessao, a tesouraria sabe de quem veio o dizimo.
+    expect(criada.data.buyer.connect.id).toBe('user-1');
+  });
+
+  it('nao deixa comprar um artigo sem conta', async () => {
+    repository.findCatalogItemById.mockResolvedValue(artigo());
+
+    const erro = await createOrder(CHURCH, {
+      lines: [{ catalogItemId: 'cat-1', quantity: 1 }],
+    }).catch((e) => e);
+
+    expect(erro).toBeInstanceOf(AppError);
+    expect(erro.status).toBe(401);
+    // Recusa ANTES de abrir a transaccao: nada chega a base de dados.
+    expect(repository.transaction).not.toHaveBeenCalled();
+  });
+
+  it('nao deixa o cliente declarar que a compra foi de outra pessoa', async () => {
+    repository.findCatalogItemById.mockResolvedValue(artigo());
+
+    await createOrder(
+      CHURCH,
+      { lines: [{ catalogItemId: 'cat-1', quantity: 1 }], buyerUserId: 'o-pastor' } as never,
+      COMPRADOR,
+    );
+
+    const criada = tx.order.create.mock.calls[0]![0] as {
+      data: { buyer: { connect: { id: string } } };
+    };
+    expect(criada.data.buyer.connect.id).toBe('user-1');
+  });
+});
+
+describe('lugares limitados', () => {
+  function reuniao(overrides: Record<string, unknown> = {}) {
+    return {
+      id: 'cat-reuniao',
+      name: 'Conferencia de casais',
+      source: 'EVENT_TICKET',
+      priceCents: 50_000,
+      active: true,
+      stock: null,
+      capacity: 50,
+      endsAt: null,
+      maxPerOrder: 4,
+      splitRules: [],
+      ...overrides,
+    };
+  }
+
+  it('recusa quando a lotacao esta esgotada', async () => {
+    repository.findCatalogItemById.mockResolvedValue(reuniao());
+    repository.countTakenByCatalogItem.mockResolvedValue(new Map([['cat-reuniao', 50]]));
+
+    const erro = await createOrder(
+      CHURCH,
+      { lines: [{ catalogItemId: 'cat-reuniao', quantity: 1 }] },
+      COMPRADOR,
+    ).catch((e) => e);
+
+    expect(erro.status).toBe(409);
+    expect(erro.message).toMatch(/lugares/);
+  });
+
+  it('conta as inscricoes por pagar como lugares ocupados', async () => {
+    // Senao duas pessoas pagavam o ultimo bilhete ao mesmo tempo.
+    repository.findCatalogItemById.mockResolvedValue(reuniao());
+    repository.countTakenByCatalogItem.mockResolvedValue(new Map([['cat-reuniao', 48]]));
+
+    const erro = await createOrder(
+      CHURCH,
+      { lines: [{ catalogItemId: 'cat-reuniao', quantity: 3 }] },
+      COMPRADOR,
+    ).catch((e) => e);
+
+    expect(erro.status).toBe(409);
+    expect(erro.message).toMatch(/So restam 2 lugares/);
+  });
+
+  it('recusa levar mais do que o maximo por encomenda', async () => {
+    repository.findCatalogItemById.mockResolvedValue(reuniao());
+    repository.countTakenByCatalogItem.mockResolvedValue(new Map());
+
+    const erro = await createOrder(
+      CHURCH,
+      { lines: [{ catalogItemId: 'cat-reuniao', quantity: 9 }] },
+      COMPRADOR,
+    ).catch((e) => e);
+
+    expect(erro.status).toBe(400);
+    expect(erro.message).toMatch(/4 de/);
+  });
+
+  it('recusa um evento que ja terminou', async () => {
+    repository.findCatalogItemById.mockResolvedValue(
+      reuniao({ endsAt: new Date('2020-01-01T00:00:00.000Z') }),
+    );
+
+    await expect(
+      createOrder(CHURCH, { lines: [{ catalogItemId: 'cat-reuniao', quantity: 1 }] }, COMPRADOR),
+    ).rejects.toMatchObject({ status: 409 });
+  });
+});
+
+describe('ver uma encomenda', () => {
+  it('deixa o dono ver a sua', async () => {
+    repository.findOrderById.mockResolvedValue(orderRow({ buyerUserId: 'user-1' }));
+
+    const encomenda = await getOrder(CHURCH, 'order-1', { userId: 'user-1' });
+    expect(encomenda.id).toBe('order-1');
+  });
+
+  it('esconde a encomenda de outra pessoa', async () => {
+    repository.findOrderById.mockResolvedValue(orderRow({ buyerUserId: 'user-1' }));
+
+    // 404 e nao 403: um 403 confirmaria que a encomenda existe.
+    await expect(getOrder(CHURCH, 'order-1', { userId: 'outro' })).rejects.toMatchObject({
+      status: 404,
+    });
+  });
+
+  it('esconde uma encomenda anonima de quem nao e da tesouraria', async () => {
+    repository.findOrderById.mockResolvedValue(orderRow({ buyerUserId: null }));
+
+    await expect(getOrder(CHURCH, 'order-1', { userId: 'user-1' })).rejects.toMatchObject({
+      status: 404,
+    });
+  });
+
+  it('deixa a tesouraria ver qualquer uma, incluindo as anonimas', async () => {
+    repository.findOrderById.mockResolvedValue(orderRow({ buyerUserId: null }));
+
+    const encomenda = await getOrder(CHURCH, 'order-1', { role: 'TREASURER' });
+    expect(encomenda.id).toBe('order-1');
+  });
+
+  it('nao deixa um membro comum passar por tesoureiro', async () => {
+    repository.findOrderById.mockResolvedValue(orderRow({ buyerUserId: null }));
+
+    await expect(
+      getOrder(CHURCH, 'order-1', { userId: 'user-1', role: 'MEMBER' }),
+    ).rejects.toMatchObject({ status: 404 });
   });
 });

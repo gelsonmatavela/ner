@@ -8,6 +8,7 @@
  * aqui e em src/docs/openapi.ts.
  */
 import { Router } from 'express';
+import { authRouter } from '../modules/auth/auth.routes.js';
 import { churchesRouter } from '../modules/churches/churches.routes.js';
 import { healthRouter } from '../modules/health/health.routes.js';
 import { revenueRouter } from '../modules/revenue/revenue.routes.js';
@@ -17,6 +18,7 @@ export const apiRouter: Router = Router();
 apiRouter.use(healthRouter);
 
 const v1 = Router();
+v1.use(authRouter);
 v1.use(churchesRouter);
 v1.use(revenueRouter);
 

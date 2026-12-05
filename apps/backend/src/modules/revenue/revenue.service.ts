@@ -20,11 +20,13 @@ import {
   toSkipTake,
   type SplitShare,
 } from '@igreja/shared';
-import { badRequest, conflict, notFound } from '../../lib/errors.js';
+import { hasAtLeastRole, type Role } from '@igreja/shared';
+import { AppError, badRequest, conflict, notFound } from '../../lib/errors.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import type { CatalogItemWithRules, OrderWithDetail, Tx } from './revenue.repository.js';
 import { revenueRepository } from './revenue.repository.js';
 import type {
+  Availability,
   CatalogItemDto,
   ConfirmPaymentInput,
   CreateBeneficiaryInput,
@@ -49,20 +51,67 @@ function toIso(value: Date | null | undefined): string | null {
 
 // ------------------------------------------------------------------ mapeadores
 
-function toCatalogItemDto(item: CatalogItemWithRules): CatalogItemDto {
+/**
+ * O que ainda da para levar deste artigo.
+ *
+ * Duas contas diferentes, consoante o que limita:
+ *
+ *  - STOCK (artigos fisicos): a coluna `stock` ja e a quantidade que resta --
+ *    e descontada quando o dinheiro entra. Nao se volta a subtrair aqui, senao
+ *    as compras confirmadas eram contadas duas vezes.
+ *  - SEATS (lotacao): `capacity` e fixo, por isso ha que subtrair as
+ *    inscricoes. Contam-se tambem as POR PAGAR: uma inscricao a ser paga neste
+ *    momento ocupa o lugar, senao duas pessoas pagavam o ultimo bilhete.
+ */
+function buildAvailability(item: CatalogItemWithRules, taken: number): Availability {
+  const maxPerOrder = Math.max(1, item.maxPerOrder);
+
+  if (item.stock !== null) {
+    const remaining = Math.max(0, item.stock);
+    return {
+      kind: 'STOCK',
+      remaining,
+      total: null,
+      taken,
+      soldOut: remaining === 0,
+      maxPerOrder: Math.min(maxPerOrder, Math.max(1, remaining)),
+    };
+  }
+
+  if (item.capacity !== null) {
+    const remaining = Math.max(0, item.capacity - taken);
+    return {
+      kind: 'SEATS',
+      remaining,
+      total: item.capacity,
+      taken,
+      soldOut: remaining === 0,
+      maxPerOrder: Math.min(maxPerOrder, Math.max(1, remaining)),
+    };
+  }
+
+  return { kind: 'UNLIMITED', remaining: null, total: null, taken, soldOut: false, maxPerOrder };
+}
+
+function toCatalogItemDto(item: CatalogItemWithRules, taken = 0): CatalogItemDto {
   return {
     id: item.id,
     source: item.source,
     slug: item.slug,
     name: item.name,
     summary: item.summary,
+    description: item.description,
+    imageUrl: item.imageUrl,
     priceCents: item.priceCents,
     currency: item.currency,
     active: item.active,
     startsAt: toIso(item.startsAt),
+    endsAt: toIso(item.endsAt),
+    location: item.location,
     capacity: item.capacity,
     requiresRegistration: item.requiresRegistration,
     stock: item.stock,
+    availability: buildAvailability(item, taken),
     splitRules: item.splitRules.map((rule) => ({
       beneficiaryId: rule.beneficiaryId,
       beneficiaryName: rule.beneficiary.name,
@@ -200,10 +249,30 @@ export async function listCatalogItems(
   const { skip, take } = toSkipTake(query);
   const { data, total } = await revenueRepository.findCatalogItems({ where, skip, take });
 
+  // Uma unica consulta para a lotacao de todos os artigos da pagina, em vez
+  // de uma por artigo.
+  const taken = await revenueRepository.countTakenByCatalogItem(
+    churchId,
+    data.filter((item) => item.capacity !== null).map((item) => item.id),
+  );
+
   return {
-    data: data.map(toCatalogItemDto),
+    data: data.map((item) => toCatalogItemDto(item, taken.get(item.id) ?? 0)),
     meta: buildPaginationMeta(query, total),
   };
+}
+
+/** Pagina de detalhe: o artigo encontra-se pelo slug, que e o que vai no URL. */
+export async function getCatalogItem(churchId: string, slug: string): Promise<CatalogItemDto> {
+  const item = await revenueRepository.findCatalogItemBySlug(churchId, slug);
+  if (!item) throw notFound('Artigo', 'Este artigo nao existe ou ja nao esta disponivel.');
+
+  const taken =
+    item.capacity === null
+      ? 0
+      : ((await revenueRepository.countTakenByCatalogItem(churchId, [item.id])).get(item.id) ?? 0);
+
+  return toCatalogItemDto(item, taken);
 }
 
 export async function createCatalogItem(churchId: string, input: CreateCatalogItemInput) {
@@ -280,7 +349,34 @@ function sharesFor(item: CatalogItemWithRules, churchBeneficiaryId: string): Spl
   }));
 }
 
-export async function createOrder(churchId: string, input: CreateOrderInput): Promise<OrderDto> {
+/** Quem esta a fazer o pedido. Sem sessao, `userId` vem indefinido. */
+export interface Actor {
+  userId?: string | undefined;
+  role?: Role | undefined;
+}
+
+const PRIVILEGED: Role = 'TREASURER';
+
+function isPrivileged(actor: Actor | undefined): boolean {
+  return Boolean(actor?.role && hasAtLeastRole(actor.role, PRIVILEGED));
+}
+
+export async function createOrder(
+  churchId: string,
+  input: CreateOrderInput,
+  actor: Actor = {},
+): Promise<OrderDto> {
+  // A regra que o resto do fluxo assenta: uma doacao pode ser anonima, uma
+  // compra nao. Quem leva um livro, um bilhete ou um curso tem de ter conta --
+  // e preciso saber a quem entregar e quem inscrever.
+  const temArtigos = input.lines.some((line) => !('donation' in line));
+  if (temArtigos && !actor.userId) {
+    throw new AppError(
+      'UNAUTHENTICATED',
+      'Para comprar ou inscrever-se precisa de entrar na sua conta.',
+    );
+  }
+
   const order = await revenueRepository.transaction(async (tx) => {
     const churchBeneficiary = await ensureChurchBeneficiary(churchId, tx);
     const lines: PreparedLine[] = [];
@@ -309,9 +405,43 @@ export async function createOrder(churchId: string, input: CreateOrderInput): Pr
       if (!item) throw notFound('Artigo', 'Artigo do catalogo nao encontrado nesta igreja.');
       if (!item.active) throw conflict(`"${item.name}" ja nao esta disponivel.`);
 
-      if (item.stock !== null && item.stock < line.quantity) {
-        throw conflict(`Nao ha stock suficiente de "${item.name}".`, {
-          available: item.stock,
+      if (item.endsAt && item.endsAt.getTime() < Date.now()) {
+        throw conflict(`"${item.name}" ja terminou.`);
+      }
+
+      // A disponibilidade e recalculada AQUI, dentro da transaccao, e nao
+      // acreditando no que o ecra mostrava: entre ver a pagina e carregar no
+      // botao podem ter saido os ultimos lugares.
+      const taken =
+        item.capacity === null
+          ? 0
+          : ((await revenueRepository.countTakenByCatalogItem(churchId, [item.id], tx)).get(
+              item.id,
+            ) ?? 0);
+
+      const availability = buildAvailability(item, taken);
+
+      if (availability.soldOut) {
+        throw conflict(
+          availability.kind === 'SEATS'
+            ? `"${item.name}" ja nao tem lugares.`
+            : `"${item.name}" esgotou.`,
+          { availability },
+        );
+      }
+
+      if (availability.remaining !== null && availability.remaining < line.quantity) {
+        throw conflict(
+          availability.kind === 'SEATS'
+            ? `So restam ${availability.remaining} lugares em "${item.name}".`
+            : `So restam ${availability.remaining} unidades de "${item.name}".`,
+          { available: availability.remaining, requested: line.quantity },
+        );
+      }
+
+      if (line.quantity > item.maxPerOrder) {
+        throw badRequest(`So pode levar ${item.maxPerOrder} de "${item.name}" de cada vez.`, {
+          maxPerOrder: item.maxPerOrder,
           requested: line.quantity,
         });
       }
@@ -344,7 +474,9 @@ export async function createOrder(churchId: string, input: CreateOrderInput): Pr
         ...(input.buyerName ? { buyerName: input.buyerName } : {}),
         ...(input.buyerPhone ? { buyerPhone: input.buyerPhone } : {}),
         ...(input.note ? { note: input.note } : {}),
-        ...(input.buyerUserId ? { buyer: { connect: { id: input.buyerUserId } } } : {}),
+        // Vem do token, nunca do corpo do pedido. Sem sessao, a encomenda
+        // fica sem dono -- e e assim que uma doacao se torna anonima.
+        ...(actor.userId ? { buyer: { connect: { id: actor.userId } } } : {}),
         items: {
           create: lines.map((line) => ({
             description: line.description,
@@ -399,10 +531,46 @@ export async function createOrder(churchId: string, input: CreateOrderInput): Pr
   return toOrderDto(order as OrderWithDetail);
 }
 
-export async function getOrder(churchId: string, orderId: string): Promise<OrderDto> {
+/**
+ * Detalhe de uma encomenda. Ve quem a fez, ou quem gere o dinheiro da igreja.
+ *
+ * Quando nao ha acesso devolve 404 e nao 403: um 403 confirmaria que a
+ * encomenda existe, e o id e sequencialmente adivinhavel o suficiente para
+ * isso valer alguma coisa a quem procura.
+ *
+ * Uma encomenda ANONIMA nao tem dono, por isso so a tesouraria a ve. Quem doou
+ * sem conta acompanha o pagamento pelo endpoint de estado, que nao expoe
+ * nome nem telefone.
+ */
+export async function getOrder(
+  churchId: string,
+  orderId: string,
+  actor: Actor = {},
+): Promise<OrderDto> {
   const order = await revenueRepository.findOrderById(churchId, orderId);
   if (!order) throw notFound('Encomenda', 'Encomenda nao encontrada.');
+
+  const isOwner = Boolean(actor.userId && order.buyerUserId === actor.userId);
+  if (!isOwner && !isPrivileged(actor)) {
+    throw notFound('Encomenda', 'Encomenda nao encontrada.');
+  }
+
   return toOrderDto(order);
+}
+
+/** O que esta pessoa comprou, doou ou em que se inscreveu. */
+export async function listMyOrders(
+  userId: string,
+  query: { page: number; pageSize: number },
+): Promise<Paginated<OrderDto>> {
+  const { skip, take } = toSkipTake(query);
+  const { data, total } = await revenueRepository.findOrdersByBuyer({
+    buyerUserId: userId,
+    skip,
+    take,
+  });
+
+  return { data: data.map(toOrderDto), meta: buildPaginationMeta(query, total) };
 }
 
 export async function listOrders(

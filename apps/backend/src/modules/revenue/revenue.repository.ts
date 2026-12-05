@@ -81,6 +81,43 @@ export const revenueRepository = {
     });
   },
 
+  findCatalogItemBySlug(churchId: string, slug: string, tx: Tx = prisma) {
+    return tx.catalogItem.findFirst({
+      where: { slug, churchId, deletedAt: null },
+      include: { splitRules: { include: { beneficiary: { select: { id: true, name: true } } } } },
+    });
+  },
+
+  /**
+   * Quantos lugares/unidades ja foram levados de cada artigo.
+   *
+   * Conta encomendas CONFIRMED e tambem as PENDING: uma inscricao que esta a
+   * ser paga neste momento ocupa um lugar. Nao contar as pendentes faria duas
+   * pessoas pagarem o ultimo bilhete ao mesmo tempo.
+   *
+   * O stock fisico e diferente: esse e descontado da coluna `stock` so quando
+   * o dinheiro entra. Aqui conta-se a LOTACAO, que e sobre espaco e nao sobre
+   * existencias.
+   */
+  async countTakenByCatalogItem(churchId: string, catalogItemIds: string[], tx: Tx = prisma) {
+    if (catalogItemIds.length === 0) return new Map<string, number>();
+
+    const rows = await tx.orderItem.groupBy({
+      by: ['catalogItemId'],
+      where: {
+        catalogItemId: { in: catalogItemIds },
+        order: { churchId, deletedAt: null, status: { in: ['PENDING', 'CONFIRMED'] } },
+      },
+      _sum: { quantity: true },
+    });
+
+    return new Map(
+      rows
+        .filter((row): row is typeof row & { catalogItemId: string } => row.catalogItemId !== null)
+        .map((row) => [row.catalogItemId, row._sum.quantity ?? 0]),
+    );
+  },
+
   createCatalogItem(data: Prisma.CatalogItemCreateInput) {
     return prisma.catalogItem.create({
       data,
@@ -99,6 +136,21 @@ export const revenueRepository = {
 
   findOrders(params: { where: Prisma.OrderWhereInput; skip: number; take: number }) {
     const where = { ...params.where, deletedAt: null };
+    return Promise.all([
+      prisma.order.findMany({
+        where,
+        skip: params.skip,
+        take: params.take,
+        orderBy: { createdAt: 'desc' },
+        include: orderInclude,
+      }),
+      prisma.order.count({ where }),
+    ]).then(([data, total]) => ({ data, total }));
+  },
+
+  /** Encomendas de uma pessoa, em todas as igrejas. Nunca inclui anonimas. */
+  findOrdersByBuyer(params: { buyerUserId: string; skip: number; take: number }) {
+    const where: Prisma.OrderWhereInput = { buyerUserId: params.buyerUserId, deletedAt: null };
     return Promise.all([
       prisma.order.findMany({
         where,

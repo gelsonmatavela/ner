@@ -7,6 +7,7 @@
  */
 import { createDocument } from 'zod-openapi';
 import { errorResponseSchema, paginationMetaSchema } from '../http/schemas.js';
+import { authPaths } from '../modules/auth/auth.docs.js';
 import { churchesPaths } from '../modules/churches/churches.docs.js';
 import { healthPaths } from '../modules/health/health.docs.js';
 import { revenuePaths } from '../modules/revenue/revenue.docs.js';
@@ -39,6 +40,7 @@ export const openApiDocument = createDocument({
   ],
   tags: [
     { name: 'Sistema', description: 'Estado e diagnostico da API.' },
+    { name: 'Contas', description: 'Registo, entrada e perfil de quem usa a plataforma.' },
     { name: 'Igrejas', description: 'Tenants da plataforma.' },
     {
       name: 'Receitas',
@@ -48,6 +50,7 @@ export const openApiDocument = createDocument({
   ],
   paths: {
     ...healthPaths,
+    ...authPaths,
     ...churchesPaths,
     ...revenuePaths,
   },
@@ -57,7 +60,7 @@ export const openApiDocument = createDocument({
         type: 'http',
         scheme: 'bearer',
         bearerFormat: 'JWT',
-        description: 'Token de acesso obtido em /v1/auth/login (disponivel a partir da fase 2).',
+        description: 'Token de acesso obtido em /v1/auth/login ou /v1/auth/register.',
       },
     },
     // Garante que estes componentes existem no documento mesmo quando ainda

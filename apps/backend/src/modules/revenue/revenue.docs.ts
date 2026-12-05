@@ -3,12 +3,13 @@
  */
 import { z } from 'zod';
 import type { ZodOpenApiPathsObject } from 'zod-openapi';
-import { errorResponses } from '../../http/schemas.js';
+import { errorResponses, paginationQuerySchema } from '../../http/schemas.js';
 import {
   beneficiaryBalanceSchema,
   beneficiaryParamSchema,
   beneficiarySchema,
   catalogItemListSchema,
+  catalogItemParamSchema,
   catalogItemSchema,
   checkoutSchema,
   churchScopedParamSchema,
@@ -218,6 +219,61 @@ export const revenuePaths: ZodOpenApiPathsObject = {
         404: errorResponses[404],
         409: errorResponses[409],
         422: errorResponses[422],
+        500: errorResponses[500],
+      },
+    },
+  },
+
+  '/v1/churches/{churchId}/catalog/{slug}': {
+    get: {
+      summary: 'Detalhe de um artigo',
+      description: [
+        'A pagina de detalhe de um artigo, bilhete, curso ou conteudo.',
+        '',
+        '`churchId` aceita o **slug** da igreja (`ner`) ou o id. O site publico',
+        'usa o slug.',
+        '',
+        'O campo `availability` diz o que ainda da para levar:',
+        '- `STOCK`  -> `remaining` sao unidades fisicas em armazem',
+        '- `SEATS`  -> `remaining` sao lugares por ocupar (lotacao menos',
+        '  inscricoes, incluindo as que estao a ser pagas neste momento)',
+        '- `UNLIMITED` -> sem limite (musica, curso online)',
+        '',
+        'Publico: ninguem precisa de conta para ver o que ha e quanto custa.',
+      ].join('\n'),
+      tags: TAGS,
+      requestParams: { path: catalogItemParamSchema },
+      responses: {
+        200: {
+          description: 'Artigo',
+          content: { 'application/json': { schema: catalogItemSchema } },
+        },
+        404: errorResponses[404],
+        500: errorResponses[500],
+      },
+    },
+  },
+
+  '/v1/me/orders': {
+    get: {
+      summary: 'As minhas encomendas',
+      description: [
+        'O que esta pessoa comprou, doou ou em que se inscreveu, em todas as',
+        'igrejas.',
+        '',
+        'Nunca inclui doacoes ANONIMAS: essas nao tem dono, por construcao.',
+        'Quem doou sem sessao aberta nao as consegue recuperar aqui -- e isso',
+        'que as torna anonimas.',
+      ].join('\n'),
+      tags: TAGS,
+      security: [{ bearerAuth: [] }],
+      requestParams: { query: paginationQuerySchema },
+      responses: {
+        200: {
+          description: 'Encomendas',
+          content: { 'application/json': { schema: orderListSchema } },
+        },
+        401: errorResponses[401],
         500: errorResponses[500],
       },
     },
