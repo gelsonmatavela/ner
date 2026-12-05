@@ -25,6 +25,7 @@ export default async function GivingPage({ params }: PageProps<'/[locale]/doar'>
   setRequestLocale(locale);
 
   const t = await getTranslations({ locale, namespace: 'giving' });
+  const tImages = await getTranslations({ locale, namespace: 'images' });
   const tProjects = await getTranslations({ locale, namespace: 'projects' });
 
   return (
@@ -33,7 +34,8 @@ export default async function GivingPage({ params }: PageProps<'/[locale]/doar'>
         eyebrow={t('eyebrow')}
         title={t('title')}
         description={t('description')}
-        tone="tertiary"
+        image="/images/correntes-quebradas.jpg"
+        imageAlt={tImages('giving')}
       />
 
       <section className="bg-surface py-16 lg:py-24">

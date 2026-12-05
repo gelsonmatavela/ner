@@ -19,6 +19,7 @@ interface AboutPreviewProps {
 export function AboutPreview({ showHeading = true, showAction = true }: AboutPreviewProps) {
   const t = useTranslations('about');
   const tCommon = useTranslations('common');
+  const tImages = useTranslations('images');
 
   return (
     <section className="bg-surface-container-low py-16 lg:py-24">
@@ -26,7 +27,8 @@ export function AboutPreview({ showHeading = true, showAction = true }: AboutPre
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <Reveal variant="fade" className="min-w-0">
             <MediaPlaceholder
-              alt={t('title')}
+              src="/images/templo-interior.jpg"
+              alt={tImages('about')}
               icon={Church}
               tone="primary"
               className="aspect-4/3 w-full rounded-lg"

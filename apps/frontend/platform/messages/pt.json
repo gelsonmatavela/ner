@@ -40,17 +40,20 @@
       "welcome": {
         "eyebrow": "Bem-vindo",
         "title": "Uma casa aberta no coração de Maputo",
-        "description": "Há 27 anos a reunir famílias para adorar, aprender e servir. Venha como está — há sempre lugar para si."
+        "description": "Há 27 anos a reunir famílias para adorar, aprender e servir. Venha como está — há sempre lugar para si.",
+        "imageAlt": "Congregação de mãos levantadas durante o culto, diante da cruz iluminada"
       },
       "sustainable": {
         "eyebrow": "Igreja sustentável",
         "title": "Uma igreja que se sustenta e sustenta a comunidade",
-        "description": "Machamba comunitária, loja e cursos de ofício: o que entra volta em forma de serviço, com contas à vista."
+        "description": "Machamba comunitária, loja e cursos de ofício: o que entra volta em forma de serviço, com contas à vista.",
+        "imageAlt": "Mãos erguidas em louvor sob um feixe de luz dourada"
       },
       "community": {
         "eyebrow": "Servir",
         "title": "A fé mede-se pelo que fazemos pelo próximo",
-        "description": "Cozinha social, posto de saúde e apoio escolar. Participe nos projectos que estão a mudar o bairro."
+        "description": "Cozinha social, posto de saúde e apoio escolar. Participe nos projectos que estão a mudar o bairro.",
+        "imageAlt": "Comunidade de mãos dadas em círculo à volta de uma cruz, ao pôr do sol"
       }
     }
   },
@@ -533,5 +536,15 @@
   "theme": {
     "toDark": "Mudar para o tema escuro",
     "toLight": "Mudar para o tema claro"
+  },
+  "images": {
+    "about": "Interior do templo da igreja, com os bancos e a cruz ao fundo",
+    "aboutPage": "Criança a cantar de mãos erguidas durante o louvor",
+    "events": "Multidão numa conferência, de mãos levantadas",
+    "content": "Palco de um encontro de louvor, com luzes azuis sobre a assembleia",
+    "courses": "Mulher em louvor no meio da assembleia",
+    "store": "Multidão de mãos erguidas para o céu",
+    "giving": "Punho a quebrar correntes, símbolo de libertação",
+    "contact": "Interior do templo visto da entrada"
   }
 }

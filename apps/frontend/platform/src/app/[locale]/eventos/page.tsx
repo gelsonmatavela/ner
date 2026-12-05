@@ -19,6 +19,7 @@ export default async function EventsPage({ params }: PageProps<'/[locale]/evento
   setRequestLocale(locale);
 
   const t = await getTranslations({ locale, namespace: 'events' });
+  const tImages = await getTranslations({ locale, namespace: 'images' });
 
   // Tipo alargado de proposito: a lista vem de um ficheiro de configuracao
   // hoje, mas vira da API -- o estado vazio tem de existir desde ja.
@@ -26,7 +27,13 @@ export default async function EventsPage({ params }: PageProps<'/[locale]/evento
 
   return (
     <>
-      <PageHero eyebrow={t('eyebrow')} title={t('title')} description={t('description')} />
+      <PageHero
+        eyebrow={t('eyebrow')}
+        title={t('title')}
+        description={t('description')}
+        image="/images/conferencia-multidao.jpg"
+        imageAlt={tImages('events')}
+      />
 
       <section className="bg-surface-container-low py-16 lg:py-24">
         <div className="container-page">

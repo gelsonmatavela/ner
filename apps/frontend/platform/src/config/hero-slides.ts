@@ -3,34 +3,20 @@ import type { Route } from 'next';
 /**
  * Slides do hero da pagina inicial.
  *
- * `image: null` enquanto nao houver fotografias da igreja -- nesse caso o hero
- * pinta um bloco de cor chapada (sem gradientes) em vez de uma foto. Assim que
- * existir arte, basta apontar para /public/images/....
+ * Cada slide e uma fotografia a toda a largura. Por cima vai um veu de cor
+ * CHAPADA (nao um gradiente) para o texto branco se ler sempre, venha a
+ * fotografia clara ou escura.
  */
 export const heroSlides = [
-  { key: 'welcome', image: null, tone: 'primary' },
-  { key: 'sustainable', image: null, tone: 'deep' },
-  { key: 'community', image: null, tone: 'accent' },
+  { key: 'welcome', image: '/images/culto-congregacao.jpg' },
+  { key: 'sustainable', image: '/images/maos-levantadas-luz.jpg' },
+  { key: 'community', image: '/images/maos-dadas-cruz.jpg' },
 ] as const satisfies ReadonlyArray<{
   key: string;
-  image: string | null;
-  tone: 'primary' | 'deep' | 'accent';
+  image: string;
 }>;
 
 export type HeroSlide = (typeof heroSlides)[number];
-
-/** Superficie de cada slide e a cor de texto correspondente (par M3). */
-export const heroSurfaceStyles: Record<HeroSlide['tone'], string> = {
-  primary: 'bg-primary-container',
-  deep: 'bg-secondary-container',
-  accent: 'bg-tertiary-container',
-};
-
-export const heroTextStyles: Record<HeroSlide['tone'], string> = {
-  primary: 'text-on-primary-container',
-  deep: 'text-on-secondary-container',
-  accent: 'text-on-tertiary-container',
-};
 
 export const heroActions = {
   primaryHref: '/doar' as Route,

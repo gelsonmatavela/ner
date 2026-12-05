@@ -19,6 +19,7 @@ export default async function CoursesPage({ params }: PageProps<'/[locale]/curso
   setRequestLocale(locale);
 
   const t = await getTranslations({ locale, namespace: 'courses' });
+  const tImages = await getTranslations({ locale, namespace: 'images' });
 
   return (
     <>
@@ -26,7 +27,8 @@ export default async function CoursesPage({ params }: PageProps<'/[locale]/curso
         eyebrow={t('eyebrow')}
         title={t('title')}
         description={t('description')}
-        tone="secondary"
+        image="/images/louvor-mulher.jpg"
+        imageAlt={tImages('courses')}
       />
 
       <section className="bg-surface-container-low py-16 lg:py-24">

@@ -20,10 +20,17 @@ export default async function ContentPage({ params }: PageProps<'/[locale]/conte
   setRequestLocale(locale);
 
   const t = await getTranslations({ locale, namespace: 'sermons' });
+  const tImages = await getTranslations({ locale, namespace: 'images' });
 
   return (
     <>
-      <PageHero eyebrow={t('eyebrow')} title={t('title')} description={t('description')} />
+      <PageHero
+        eyebrow={t('eyebrow')}
+        title={t('title')}
+        description={t('description')}
+        image="/images/palco-louvor.jpg"
+        imageAlt={tImages('content')}
+      />
 
       <section className="bg-surface-container-low py-16 lg:py-24">
         <div className="container-page">

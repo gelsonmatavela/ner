@@ -18,6 +18,7 @@ export default async function StorePage({ params }: PageProps<'/[locale]/loja'>)
   setRequestLocale(locale);
 
   const t = await getTranslations({ locale, namespace: 'store' });
+  const tImages = await getTranslations({ locale, namespace: 'images' });
 
   return (
     <>
@@ -25,7 +26,8 @@ export default async function StorePage({ params }: PageProps<'/[locale]/loja'>)
         eyebrow={t('eyebrow')}
         title={t('title')}
         description={t('description')}
-        tone="tertiary"
+        image="/images/multidao-maos-ceu.jpg"
+        imageAlt={tImages('store')}
       />
 
       <section className="bg-surface-container-low py-16 lg:py-24">

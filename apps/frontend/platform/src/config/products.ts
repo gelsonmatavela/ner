@@ -61,7 +61,7 @@ export const products = [
     category: 'books',
     priceCents: 30000,
     inStock: true,
-    image: null,
+    image: '/images/palco-louvor.jpg',
   },
 ] as const satisfies ReadonlyArray<{
   key: string;

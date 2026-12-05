@@ -63,12 +63,37 @@ Segue a preferência do sistema. O selector na barra grava a escolha em
 `localStorage` e um script inline no `<head>` aplica-a antes da primeira
 pintura, para não haver um instante com o tema errado.
 
-### Sem fotografias
+### Fotografias
 
-Enquanto não houver imagens reais da igreja, cada espaço de foto é uma
-superfície M3 com um ícone (`MediaPlaceholder`). Para colocar uma fotografia,
-põe o ficheiro em `public/images/` e preenche o campo `image` no ficheiro de
-configuração correspondente — o componente troca sozinho.
+Estão em `public/images/`, com nomes que descrevem o que mostram. Onde entra
+cada uma:
+
+| Imagem                     | Onde aparece                               |
+| -------------------------- | ------------------------------------------ |
+| `culto-congregacao.jpg`    | hero, 1.º slide                            |
+| `maos-levantadas-luz.jpg`  | hero, 2.º slide                            |
+| `maos-dadas-cruz.jpg`      | hero, 3.º slide                            |
+| `templo-interior.jpg`      | secção «a nossa história» e contactos      |
+| `louvor-crianca.jpg`       | cabeçalho de `/sobre`                      |
+| `conferencia-multidao.jpg` | cabeçalho de `/eventos`                    |
+| `palco-louvor.jpg`         | cabeçalho de `/conteudo` e o álbum na loja |
+| `louvor-mulher.jpg`        | cabeçalho de `/cursos`                     |
+| `multidao-maos-ceu.jpg`    | cabeçalho de `/loja`                       |
+| `correntes-quebradas.jpg`  | cabeçalho de `/doar`                       |
+
+Sobre a foto vai sempre um **véu de cor chapada** (`#0b1a12` a 62–66%), nunca
+um gradiente: garante o contraste do texto branco venha a imagem clara ou
+escura.
+
+Onde ainda não há fotografia — produtos da loja, retratos da equipa — o espaço
+é uma superfície M3 com um ícone (`MediaPlaceholder`). Para pôr uma imagem,
+basta preencher o campo `image` na configuração correspondente.
+
+**Duas notas antes de publicar:** as imagens actuais têm no máximo 736 px de
+largura, o que é pouco para um hero a toda a largura num ecrã grande — convém
+substituí-las por versões maiores. E `louvor-crianca.jpg` traz a marca de água
+de um fotógrafo, o que indica obra de terceiros: confirme a licença antes de a
+pôr online.
 
 ## Onde está o conteúdo
 

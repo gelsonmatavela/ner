@@ -1,25 +1,18 @@
 'use client';
 
-import { Church } from 'lucide-react';
+import Image from 'next/image';
 import { AnimatePresence, motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import {
-  heroActions,
-  heroSlides,
-  heroSurfaceStyles,
-  heroTextStyles,
-  SLIDE_DURATION_MS,
-} from '@/config/hero-slides';
+import { heroActions, heroSlides, SLIDE_DURATION_MS } from '@/config/hero-slides';
 import { LinkButton } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 /**
- * Hero rotativo.
+ * Hero rotativo com fotografia.
  *
- * Cada slide e uma superficie "container" do M3 (primary/secondary/tertiary),
- * com o par `on*` a garantir o contraste do texto. Sem fotografias e sem
- * gradientes: a variacao vem da cor.
+ * O veu por cima da foto e uma cor CHAPADA a 62% -- nao um gradiente -- para o
+ * texto branco ter sempre contraste suficiente, venha a imagem clara ou escura.
  */
 export function Hero() {
   const t = useTranslations('hero');
@@ -48,31 +41,31 @@ export function Hero() {
     <section
       aria-roledescription="carousel"
       aria-label={t('carouselLabel')}
-      className="relative isolate flex min-h-[28rem] items-center overflow-hidden lg:min-h-[36rem]"
+      className="relative isolate flex min-h-[32rem] items-center overflow-hidden bg-[#0b1a12] lg:min-h-[40rem]"
     >
       <AnimatePresence initial={false}>
         <motion.div
           key={activeSlide.key}
-          className={cn('absolute inset-0', heroSurfaceStyles[activeSlide.tone])}
+          className="absolute inset-0"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.7, ease: [0.2, 0, 0, 1] }}
+          transition={{ duration: 0.8, ease: 'easeInOut' }}
         >
-          <Church
-            className="pointer-events-none absolute -right-16 bottom-0 size-[26rem] text-current/10 lg:size-[34rem]"
-            strokeWidth={0.75}
-            aria-hidden
+          <Image
+            src={activeSlide.image}
+            alt={t(`slides.${activeSlide.key}.imageAlt` as 'slides.welcome.imageAlt')}
+            fill
+            sizes="100vw"
+            loading={activeIndex === 0 ? 'eager' : 'lazy'}
+            fetchPriority={activeIndex === 0 ? 'high' : 'auto'}
+            className="object-cover"
           />
+          <div className="absolute inset-0 bg-[#0b1a12]/62" />
         </motion.div>
       </AnimatePresence>
 
-      <div
-        className={cn(
-          'container-page relative w-full py-16 lg:py-24',
-          heroTextStyles[activeSlide.tone],
-        )}
-      >
+      <div className="container-page relative w-full py-16 text-white lg:py-24">
         <div className="max-w-2xl">
           {/* Reserva espaco para o slide mais alto, para os botoes nao saltarem. */}
           <div className="min-h-56 sm:min-h-64 lg:min-h-72">
@@ -84,13 +77,13 @@ export function Hero() {
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.4, ease: [0.2, 0, 0, 1] }}
               >
-                <p className="text-label-large opacity-80">
+                <p className="text-label-large text-white/80">
                   {t(`slides.${activeSlide.key}.eyebrow` as 'slides.welcome.eyebrow')}
                 </p>
                 <h1 className="mt-3 text-display-small sm:text-display-medium lg:text-display-large">
                   {t(`slides.${activeSlide.key}.title` as 'slides.welcome.title')}
                 </h1>
-                <p className="mt-4 max-w-xl text-body-large opacity-90">
+                <p className="mt-4 max-w-xl text-body-large text-white/85">
                   {t(`slides.${activeSlide.key}.description` as 'slides.welcome.description')}
                 </p>
               </motion.div>
@@ -117,7 +110,7 @@ export function Hero() {
                 aria-current={index === activeIndex}
                 className={cn(
                   'h-1 rounded-full transition-all duration-300',
-                  index === activeIndex ? 'w-10 bg-current' : 'w-5 bg-current/30',
+                  index === activeIndex ? 'w-10 bg-white' : 'w-5 bg-white/40',
                 )}
               />
             ))}

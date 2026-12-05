@@ -22,11 +22,18 @@ export default async function ContactPage({ params }: PageProps<'/[locale]/conta
   setRequestLocale(locale);
 
   const t = await getTranslations({ locale, namespace: 'contact' });
+  const tImages = await getTranslations({ locale, namespace: 'images' });
   const tSchedule = await getTranslations({ locale, namespace: 'about.schedule' });
 
   return (
     <>
-      <PageHero eyebrow={t('eyebrow')} title={t('title')} description={t('description')} />
+      <PageHero
+        eyebrow={t('eyebrow')}
+        title={t('title')}
+        description={t('description')}
+        image="/images/templo-interior.jpg"
+        imageAlt={tImages('contact')}
+      />
 
       <ContactSection showHeading={false} />
 
@@ -65,7 +72,6 @@ export default async function ContactPage({ params }: PageProps<'/[locale]/conta
                 <MediaPlaceholder
                   alt={t('directions')}
                   icon={MapPin}
-                  tone="secondary"
                   className="aspect-4/3 w-full"
                 />
                 <span className="mt-4 inline-flex items-center gap-2 text-label-large text-primary">

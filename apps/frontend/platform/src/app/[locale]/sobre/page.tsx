@@ -128,10 +128,17 @@ export default async function AboutPage({ params }: PageProps<'/[locale]/sobre'>
 
   const t = await getTranslations({ locale, namespace: 'about' });
   const tNav = await getTranslations({ locale, namespace: 'navigation' });
+  const tImages = await getTranslations({ locale, namespace: 'images' });
 
   return (
     <>
-      <PageHero eyebrow={tNav('about')} title={t('title')} description={t('description')} />
+      <PageHero
+        eyebrow={tNav('about')}
+        title={t('title')}
+        description={t('description')}
+        image="/images/louvor-crianca.jpg"
+        imageAlt={tImages('aboutPage')}
+      />
       <AboutPreview showHeading={false} showAction={false} />
       <ValuesSection />
       <ScheduleSection />

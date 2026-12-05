@@ -40,17 +40,20 @@
       "welcome": {
         "eyebrow": "Welcome",
         "title": "An open house in the heart of Maputo",
-        "description": "For 27 years we have gathered families to worship, learn and serve. Come as you are — there is always room for you."
+        "description": "For 27 years we have gathered families to worship, learn and serve. Come as you are — there is always room for you.",
+        "imageAlt": "Congregation with raised hands during the service, facing the lit cross"
       },
       "sustainable": {
         "eyebrow": "A sustainable church",
         "title": "A church that sustains itself and its community",
-        "description": "Community farm, store and trade courses: what comes in goes back out as service, with the books in plain sight."
+        "description": "Community farm, store and trade courses: what comes in goes back out as service, with the books in plain sight.",
+        "imageAlt": "Hands raised in worship under a beam of golden light"
       },
       "community": {
         "eyebrow": "Serve",
         "title": "Faith is measured by what we do for our neighbour",
-        "description": "Soup kitchen, health post and after-school support. Join the projects changing our neighbourhood."
+        "description": "Soup kitchen, health post and after-school support. Join the projects changing our neighbourhood.",
+        "imageAlt": "Community holding hands in a circle around a cross at sunset"
       }
     }
   },
@@ -533,5 +536,15 @@
   "theme": {
     "toDark": "Switch to dark theme",
     "toLight": "Switch to light theme"
+  },
+  "images": {
+    "about": "Inside the church building, with the pews and the cross at the far end",
+    "aboutPage": "A child singing with raised hands during worship",
+    "events": "A conference crowd with raised hands",
+    "content": "Worship night stage, blue lights over the congregation",
+    "courses": "A woman worshipping among the congregation",
+    "store": "A crowd with hands raised to the sky",
+    "giving": "A fist breaking chains, a symbol of freedom",
+    "contact": "The church interior seen from the entrance"
   }
 }
