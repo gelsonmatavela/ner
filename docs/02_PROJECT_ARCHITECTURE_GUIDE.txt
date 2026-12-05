@@ -1,0 +1,387 @@
+================================================================================
+IGREJA SUSTENTAVEL - GUIA DE ARQUITECTURA E CONSTRUCAO
+Backend, Frontend (Admin e Platform) e Mobile
+================================================================================
+
+--------------------------------------------------------------------------------
+1. VISAO GERAL
+--------------------------------------------------------------------------------
+
+Igreja Sustentavel e uma plataforma SaaS multi-igreja para gerar renda e gerir
+recursos. E composta por quatro pecas que partilham o mesmo backend:
+
+  [ BACKEND API ]  <-- fonte unica de regras de negocio e dados
+        |
+        +-- [ ADMIN ]     Next.js  - painel de gestao (igreja e super admin)
+        +-- [ PLATFORM ]  Next.js  - website publico + area do crente
+        +-- [ MOBILE ]    React Native (Expo) - app do crente (e opcional
+                                                 staff para check-in)
+
+Quem usa o que:
+  - Admin: administradores, tesoureiros, pastores, lideres, super admin.
+  - Platform: visitantes (website da igreja) e crentes logados (portal).
+  - Mobile: crentes (doar, eventos, conteudo, loja, reservas, notificacoes).
+
+Ordem de construcao recomendada:
+  1) Backend (fases 0 a 11 do guia 01)
+  2) Admin (consome o backend, valida os fluxos de gestao)
+  3) Platform (website + portal do crente)
+  4) Mobile (reaproveita contratos e logica da Platform)
+
+--------------------------------------------------------------------------------
+2. ESTRUTURA DO REPOSITORIO (MONOREPO)
+--------------------------------------------------------------------------------
+
+Recomendado: monorepo com pnpm workspaces (+ Turborepo opcional).
+
+igreja-sustentavel/
+  apps/
+    backend/          Node.js + Express + Prisma + Zod + Swagger
+    admin/            Next.js (App Router) + Tailwind
+    platform/         Next.js (App Router) + Tailwind
+    mobile/           React Native + Expo
+  packages/
+    api-client/       cliente TypeScript gerado a partir do OpenAPI
+    shared/           tipos, constantes, utilitarios (formatar MZN, datas)
+    ui/               (opcional) componentes partilhados entre admin e platform
+    config/           eslint, tsconfig e tailwind preset comuns
+  docker/
+    docker-compose.yml
+    docker-compose.prod.yml
+  docs/
+  pnpm-workspace.yaml
+  package.json
+
+NOTA DE IMPLEMENTACAO: neste repositorio as apps web ficam em
+apps/frontend/admin e apps/frontend/platform (decisao tomada em 2026-12-05).
+Tudo o resto segue este guia.
+
+Alternativa: repositorios separados. O monorepo e preferivel porque o cliente
+da API e os tipos sao partilhados.
+
+--------------------------------------------------------------------------------
+3. CONTRATO ENTRE BACKEND E CLIENTES
+--------------------------------------------------------------------------------
+
+- O backend publica o OpenAPI em /docs/openapi.json (gerado dos schemas Zod).
+- packages/api-client gera o cliente tipado a partir desse JSON
+  (openapi-typescript + openapi-fetch, ou orval).
+- Admin, Platform e Mobile usam SEMPRE esse cliente: sem fetch manual e sem
+  tipos duplicados.
+- Sempre que o backend mudar um contrato: regenerar o cliente
+  (script "pnpm gen:api") e corrigir os erros de compilacao nas apps.
+- Erros da API seguem o formato unico { error: { code, message, details } };
+  os clientes tem um handler central para o mostrar.
+
+--------------------------------------------------------------------------------
+4. BACKEND - COMO CRIAR (RESUMO)
+--------------------------------------------------------------------------------
+
+O detalhe completo esta em 01_CLAUDE_CODE_BACKEND_GUIDE.txt. Resumo:
+
+Passos:
+  1. Criar apps/backend com pnpm, TypeScript strict, ESLint, Prettier.
+  2. Validar variaveis de ambiente com Zod no arranque.
+  3. Express + helmet + cors + pino + error handler + /health.
+  4. Prisma + PostgreSQL; primeira migration (Church, User, Membership).
+  5. Swagger em /docs a partir dos schemas Zod.
+  6. Docker: Dockerfile multi-stage + docker-compose (api, postgres, redis).
+  7. Modulos por fases: auth -> membros -> doacoes/pagamentos -> financas ->
+     eventos/RSVP -> conteudo/cursos -> loja -> ativos -> servicos/parcerias/
+     investimento -> notificacoes -> endurecimento.
+
+Arquitectura interna por modulo:
+  routes -> controller -> service -> repository (Prisma)
+
+Principios: multi-tenant por churchId, dinheiro em inteiros/Decimal, soft
+delete financeiro, auditoria, RBAC, webhooks idempotentes.
+
+Comandos esperados:
+  pnpm --filter backend dev
+  pnpm --filter backend prisma:migrate
+  pnpm --filter backend test
+  docker compose up
+
+--------------------------------------------------------------------------------
+5. FRONTEND ADMIN - COMO CRIAR
+--------------------------------------------------------------------------------
+
+Objectivo: painel para gerir tudo o que a igreja faz para gerar renda.
+
+Stack:
+  - Next.js (App Router) + TypeScript
+  - Tailwind CSS
+  - Componentes: shadcn/ui (Radix) para tabelas, dialogos, formularios
+  - Dados: TanStack Query (cache e mutacoes) + api-client
+  - Formularios: React Hook Form + Zod (reutilizar schemas do shared quando
+    fizer sentido)
+  - Tabelas: TanStack Table
+  - Graficos: Recharts
+  - Auth: login com JWT; tokens em cookies httpOnly; middleware do Next para
+    proteger rotas
+  - i18n: next-intl (pt por defeito, en opcional)
+
+Estrutura de pastas (apps/admin/src):
+  app/
+    (auth)/login, recuperar-senha
+    (dashboard)/
+      layout.tsx            (sidebar, topbar, selector de filial)
+      page.tsx              (dashboard geral)
+      membros/
+      doacoes/              (lista, campanhas, recorrentes, recibos)
+      financas/             (livro-caixa, categorias, orcamento, relatorios)
+      eventos/              (eventos, bilhetes, check-in, convites RSVP)
+      conteudo/             (pregacoes, estudos, e-books)
+      cursos/               (cursos, aulas, inscricoes)
+      loja/                 (produtos, encomendas, stock)
+      espacos/              (activos, reservas, calendario)
+      servicos/             (servicos a comunidade e pedidos)
+      parcerias/            (parceiros, patrocinios, propostas)
+      investimentos/        (xitique, fundos)
+      notificacoes/
+      configuracoes/        (igreja, equipa, papeis, pagamentos, tema)
+    (super-admin)/          (igrejas, planos, metricas globais) - so SUPER_ADMIN
+  components/               (ui, tabelas, formularios, graficos)
+  features/<modulo>/        (hooks de dados, schemas, componentes do modulo)
+  lib/                      (api, auth, utils)
+
+Ordem de construcao do Admin:
+  1. Layout base, login, protecao de rotas, tema (Tailwind tokens).
+  2. Dashboard simples (totais de doacoes, membros, eventos proximos).
+  3. Membros (lista, detalhe, criar/editar, importar CSV).
+  4. Doacoes e campanhas.
+  5. Financas e relatorios (com exportacao).
+  6. Eventos, bilhetes, convites RSVP.
+  7. Conteudo e cursos.
+  8. Loja.
+  9. Espacos e reservas.
+  10. Servicos, parcerias, investimentos.
+  11. Notificacoes e configuracoes.
+  12. Area Super Admin.
+
+Regras:
+  - Cada pagina de lista tem: pesquisa, filtros, paginacao, estado vazio,
+    loading e erro.
+  - Permissoes: esconder menus e accoes conforme o papel (e o backend tambem
+    valida sempre).
+  - Acessibilidade e responsivo (tablet e telemovel funcionam).
+
+--------------------------------------------------------------------------------
+6. FRONTEND PLATFORM (WEBSITE + PORTAL DO CRENTE) - COMO CRIAR
+--------------------------------------------------------------------------------
+
+Objectivo: a cara publica da igreja e a area onde o crente participa.
+Duas partes numa unica app Next.js.
+
+PARTE A - Website publico (SEO, rapido, sem login)
+  Rotas:
+    /                         pagina inicial (marketing da plataforma) OU
+    /[igreja]                 pagina da igreja (por slug)
+    /[igreja]/sobre
+    /[igreja]/eventos         lista de eventos com compra de bilhete
+    /[igreja]/eventos/[id]
+    /[igreja]/convite/[slug]  convite digital com RSVP
+    /[igreja]/doar            doacao rapida (sem login) + campanhas
+    /[igreja]/campanhas/[id]  campanha com barra de progresso
+    /[igreja]/loja            produtos
+    /[igreja]/cursos          cursos e conteudo
+    /[igreja]/espacos         reserva de espacos
+    /[igreja]/transparencia   relatorio publico (se activado)
+    /[igreja]/contactos
+  Tecnicas: Server Components, ISR/cache, metadata e Open Graph por pagina,
+  sitemap e robots.
+
+PARTE B - Portal do crente (com login)
+    /entrar, /registar
+    /conta                    perfil e dados
+    /conta/contribuicoes      historico, recibos, recorrentes
+    /conta/bilhetes           bilhetes com QR
+    /conta/cursos             cursos inscritos e progresso
+    /conta/encomendas         encomendas da loja
+    /conta/reservas
+    /conta/notificacoes
+
+Stack (igual ao Admin): Next.js, TypeScript, Tailwind, TanStack Query,
+api-client, React Hook Form + Zod, next-intl.
+
+Checkout de pagamentos (componente partilhado):
+  - Escolher metodo (M-Pesa, e-Mola, mKesh, cartao).
+  - Pedir numero de telefone, iniciar pagamento, mostrar estado "a aguardar
+    confirmacao" e fazer polling/websocket ate PAID ou FAILED.
+  - Ecra de sucesso com recibo/bilhete.
+
+Tematizacao por igreja: cores e logo vindos da configuracao da igreja
+(CSS variables aplicadas por tenant).
+
+Ordem de construcao da Platform:
+  1. Layout, tema por igreja, pagina inicial da igreja.
+  2. Doar + campanhas + checkout (maior valor de negocio).
+  3. Eventos + bilhetes + convite RSVP.
+  4. Login/registo + portal do crente.
+  5. Loja, cursos/conteudo, espacos.
+  6. Transparencia, SEO, performance.
+
+--------------------------------------------------------------------------------
+7. MOBILE (REACT NATIVE) - COMO CRIAR
+--------------------------------------------------------------------------------
+
+Objectivo: app do crente para participar e contribuir de forma rapida.
+
+Stack:
+  - React Native com Expo (managed) + TypeScript
+  - Navegacao: Expo Router
+  - Estilos: NativeWind (Tailwind no RN) para manter coerencia com a web
+  - Dados: TanStack Query + api-client
+  - Formularios: React Hook Form + Zod
+  - Armazenamento seguro: expo-secure-store (tokens)
+  - Notificacoes push: expo-notifications (+ DeviceToken no backend)
+  - QR: expo-camera / expo-barcode-scanner (check-in) e react-native-qrcode-svg
+    (mostrar bilhete)
+  - Builds: EAS Build e EAS Update
+
+Estrutura (apps/mobile):
+  app/
+    (auth)/entrar, registar
+    (tabs)/
+      inicio            (resumo, proximos eventos, campanha em destaque)
+      doar              (dizimo, oferta, campanhas, recorrente)
+      eventos           (lista, detalhe, comprar bilhete, RSVP)
+      conteudo          (pregacoes, estudos, cursos)
+      mais              (loja, reservas, perfil, notificacoes, definicoes)
+  components/
+  features/<modulo>/
+  lib/                  (api, auth, storage)
+
+Funcionalidades por prioridade:
+  P1: login, doar (M-Pesa/e-Mola), historico e recibos, eventos e bilhetes
+      com QR, notificacoes push.
+  P2: conteudo e cursos (audio/video), RSVP, doacao recorrente.
+  P3: loja, reservas de espacos, xitique digital.
+  P4 (opcional): modo staff para validar bilhetes por QR no evento.
+
+Consideracoes moveis:
+  - Uso com dados limitados: cache, imagens leves, estados offline simples.
+  - Pagamento: abrir fluxo de confirmacao USSD/push do provider e aguardar
+    confirmacao via polling.
+  - Deep links para convites e eventos (abrir directo na app).
+
+--------------------------------------------------------------------------------
+8. DESIGN SYSTEM COMUM
+--------------------------------------------------------------------------------
+
+- Tokens partilhados (cores, tipografia, espacamentos, raios) definidos em
+  packages/config como preset Tailwind e reutilizados por Admin, Platform e
+  Mobile (NativeWind).
+- Cores por defeito neutras e sobrias, com cor primaria configuravel por
+  igreja.
+- Componentes base: Button, Input, Select, Modal, Table, Card, Badge, Toast,
+  EmptyState, Skeleton.
+- Modo claro e escuro (opcional na primeira versao).
+- Formatacao: moeda MZN (ex.: 1.500,00 MT), datas em pt, telefone +258.
+
+--------------------------------------------------------------------------------
+9. AUTENTICACAO E SESSAO NOS CLIENTES
+--------------------------------------------------------------------------------
+
+Web (Admin e Platform):
+  - Tokens em cookies httpOnly + SameSite; refresh automatico.
+  - Middleware do Next protege rotas e redirecciona para login.
+  - Interceptor do api-client trata 401 (tenta refresh, senao logout).
+
+Mobile:
+  - Tokens no SecureStore; refresh automatico.
+  - Ecra de bloqueio por biometria (opcional).
+
+Papeis: o frontend le o papel do utilizador para mostrar/esconder UI; a
+decisao real de acesso e sempre do backend.
+
+--------------------------------------------------------------------------------
+10. FLUXO DE PAGAMENTO (FIM A FIM)
+--------------------------------------------------------------------------------
+
+ 1. Cliente (web/mobile) chama POST /payments com o motivo (doacao, bilhete,
+    encomenda, reserva, curso) e o telefone.
+ 2. Backend cria Payment PENDING e inicia no provider (M-Pesa/e-Mola/...).
+ 3. Utilizador confirma no telemovel.
+ 4. Provider chama o webhook do backend; backend valida assinatura e marca
+    PAID/FAILED de forma idempotente.
+ 5. Backend dispara o efeito (doacao confirmada, bilhete emitido, etc.) e
+    envia notificacao (push/SMS/email).
+ 6. Cliente faz polling de GET /payments/:id (ou recebe evento) e mostra
+    sucesso, recibo ou bilhete.
+
+--------------------------------------------------------------------------------
+11. DEPLOY E AMBIENTES
+--------------------------------------------------------------------------------
+
+Ambientes: local, staging, producao.
+
+  - Backend, Admin e Platform em contentores Docker (compose de producao)
+    por tras de um reverse proxy (Nginx ou Traefik) com HTTPS (Let's Encrypt).
+  - Dominios sugeridos:
+      api.<dominio>      backend (+ /docs)
+      admin.<dominio>    painel
+      <dominio>          platform (e <igreja>.<dominio> opcional)
+  - PostgreSQL com backups diarios automaticos e teste de restauro.
+  - Redis para filas.
+  - CI (GitHub Actions): lint, testes, build, gerar api-client e verificar
+    que nao ha diferencas; deploy automatico para staging.
+  - Mobile: EAS Build para Android (e iOS quando fizer sentido), EAS Update
+    para correccoes rapidas.
+  - Monitorizacao: logs centralizados, alertas de erro (ex.: Sentry),
+    health checks.
+
+--------------------------------------------------------------------------------
+12. ROADMAP POR MARCOS
+--------------------------------------------------------------------------------
+
+MARCO 1 - MVP (valor rapido)
+  Backend: fases 0 a 4 (auth, membros, doacoes, financas)
+  Admin: dashboard, membros, doacoes, financas
+  Platform: pagina da igreja, doar, campanhas
+  Mobile: login, doar, historico
+
+MARCO 2 - Eventos e comunidade
+  Backend: fase 5 (eventos, bilhetes, RSVP) + notificacoes basicas
+  Admin: eventos, convites, check-in
+  Platform: eventos, bilhetes, convite RSVP, portal do crente
+  Mobile: eventos, bilhetes com QR, push
+
+MARCO 3 - Conteudo e comercio
+  Backend: fases 6 e 7 (conteudo, cursos, loja)
+  Admin/Platform/Mobile: conteudo, cursos, loja
+
+MARCO 4 - Patrimonio e rede
+  Backend: fases 8 e 9 (espacos, servicos, parcerias, investimento)
+  Admin/Platform/Mobile: reservas, servicos, parcerias, xitique
+
+MARCO 5 - Escala
+  Fase 10 e 11, super admin, planos e cobranca da plataforma, performance,
+  seguranca, documentacao.
+
+--------------------------------------------------------------------------------
+13. PROMPTS SUGERIDOS PARA O CLAUDE CODE (OUTRAS APPS)
+--------------------------------------------------------------------------------
+
+ADMIN:
+"Le 02_PROJECT_ARCHITECTURE_GUIDE.txt, seccao 5. Cria apps/admin com Next.js
+(App Router), Tailwind e shadcn/ui, usando o packages/api-client. Comeca pelo
+layout, login e protecao de rotas. Mostra o plano antes de criar ficheiros."
+
+PLATFORM:
+"Le 02_PROJECT_ARCHITECTURE_GUIDE.txt, seccao 6. Cria apps/platform com a
+pagina da igreja por slug, doacao e checkout com M-Pesa/e-Mola. Usa Server
+Components para as paginas publicas e foca em SEO."
+
+MOBILE:
+"Le 02_PROJECT_ARCHITECTURE_GUIDE.txt, seccao 7. Cria apps/mobile com Expo
+Router e NativeWind, login, ecra de doar e historico, usando o api-client.
+Tokens no SecureStore."
+
+API CLIENT:
+"Cria packages/api-client que gera o cliente tipado a partir de
+/docs/openapi.json do backend e adiciona o script 'pnpm gen:api'."
+
+================================================================================
+FIM
+================================================================================
