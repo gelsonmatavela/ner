@@ -1,0 +1,261 @@
+import { PAYMENT_METHODS } from '@igreja/shared';
+import { z } from 'zod';
+import { idSchema, paginatedSchema, paginationQuerySchema } from '../../http/schemas.js';
+
+/**
+ * Schemas do dinheiro.
+ *
+ * Duas regras atravessam tudo o que esta aqui:
+ *   - valores sempre em CENTAVOS inteiros (nunca 12.50, sempre 1250);
+ *   - percentagens em PONTOS BASE inteiros (70% = 7000), para nao haver
+ *     arredondamentos a entrar na base de dados.
+ */
+
+export const REVENUE_SOURCES = [
+  'DONATION',
+  'PRODUCT',
+  'DIGITAL',
+  'EVENT_TICKET',
+  'COURSE',
+  'SPACE',
+  'SERVICE',
+] as const;
+
+export const DONATION_PURPOSES = ['TITHE', 'OFFERING', 'CAMPAIGN'] as const;
+export const BENEFICIARY_KINDS = ['CHURCH', 'ARTIST', 'MINISTRY', 'PARTNER', 'PLATFORM'] as const;
+
+const centsSchema = z
+  .number()
+  .int('Os valores sao em centavos inteiros.')
+  .nonnegative()
+  .max(Number.MAX_SAFE_INTEGER);
+
+const basisPointsSchema = z
+  .number()
+  .int('A percentagem e em pontos base inteiros: 70% = 7000.')
+  .min(0)
+  .max(10_000);
+
+const phoneSchema = z.string().trim().min(6).max(20);
+
+// ---------------------------------------------------------------- beneficiarios
+
+export const beneficiarySchema = z
+  .object({
+    id: idSchema,
+    kind: z.enum(BENEFICIARY_KINDS),
+    name: z.string(),
+    payoutPhone: z.string().nullable(),
+    isChurchDefault: z.boolean(),
+    active: z.boolean(),
+  })
+  .meta({ id: 'Beneficiary', description: 'Quem pode receber dinheiro da igreja.' });
+
+export const createBeneficiarySchema = z
+  .object({
+    kind: z.enum(BENEFICIARY_KINDS),
+    name: z.string().trim().min(2).max(120),
+    payoutPhone: phoneSchema.optional(),
+    userId: idSchema.optional(),
+  })
+  .meta({ id: 'CreateBeneficiaryInput' });
+
+export const beneficiaryBalanceSchema = z
+  .object({
+    beneficiary: beneficiarySchema,
+    creditedCents: z.number().int(),
+    paidOutCents: z.number().int(),
+    /** O que ainda esta por liquidar. */
+    balanceCents: z.number().int(),
+  })
+  .meta({ id: 'BeneficiaryBalance' });
+
+// -------------------------------------------------------------------- catalogo
+
+export const splitRuleSchema = z
+  .object({
+    beneficiaryId: idSchema,
+    beneficiaryName: z.string(),
+    basisPoints: basisPointsSchema,
+  })
+  .meta({ id: 'SplitRule' });
+
+export const catalogItemSchema = z
+  .object({
+    id: idSchema,
+    source: z.enum(REVENUE_SOURCES),
+    slug: z.string(),
+    name: z.string(),
+    summary: z.string().nullable(),
+    priceCents: z.number().int(),
+    currency: z.string(),
+    active: z.boolean(),
+    startsAt: z.iso.datetime().nullable(),
+    capacity: z.number().int().nullable(),
+    requiresRegistration: z.boolean(),
+    stock: z.number().int().nullable(),
+    splitRules: z.array(splitRuleSchema),
+  })
+  .meta({ id: 'CatalogItem', description: 'Tudo o que a igreja oferece, pago ou gratuito.' });
+
+export const catalogItemListSchema = paginatedSchema(catalogItemSchema, 'CatalogItemList');
+
+export const createCatalogItemSchema = z
+  .object({
+    source: z.enum(REVENUE_SOURCES),
+    slug: z
+      .string()
+      .min(2)
+      .max(80)
+      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use letras minusculas, numeros e hifens.'),
+    name: z.string().trim().min(2).max(160),
+    summary: z.string().trim().max(400).optional(),
+    priceCents: centsSchema.default(0),
+    startsAt: z.iso.datetime().optional(),
+    endsAt: z.iso.datetime().optional(),
+    capacity: z.number().int().positive().optional(),
+    requiresRegistration: z.boolean().default(false),
+    stock: z.number().int().nonnegative().optional(),
+    /**
+     * Quem recebe o que. Se vier vazio, a receita vai toda para a igreja.
+     * Quando vem preenchido, as partes tem de somar 10 000 pontos base.
+     */
+    splits: z
+      .array(z.object({ beneficiaryId: idSchema, basisPoints: basisPointsSchema }))
+      .max(20)
+      .optional(),
+  })
+  .meta({ id: 'CreateCatalogItemInput' });
+
+// ------------------------------------------------------------------ encomendas
+
+export const orderItemSplitSchema = z
+  .object({
+    beneficiaryId: idSchema,
+    beneficiaryName: z.string(),
+    basisPoints: basisPointsSchema,
+    amountCents: z.number().int(),
+  })
+  .meta({ id: 'OrderItemSplit' });
+
+export const orderItemSchema = z
+  .object({
+    id: idSchema,
+    description: z.string(),
+    quantity: z.number().int(),
+    unitPriceCents: z.number().int(),
+    totalCents: z.number().int(),
+    donationPurpose: z.enum(DONATION_PURPOSES).nullable(),
+    campaignId: idSchema.nullable(),
+    splits: z.array(orderItemSplitSchema),
+  })
+  .meta({ id: 'OrderItem' });
+
+export const orderSchema = z
+  .object({
+    id: idSchema,
+    reference: z.string(),
+    source: z.enum(REVENUE_SOURCES),
+    status: z.enum(['PENDING', 'CONFIRMED', 'CANCELLED', 'REFUNDED']),
+    totalCents: z.number().int(),
+    currency: z.string(),
+    buyerName: z.string().nullable(),
+    buyerPhone: z.string().nullable(),
+    confirmedAt: z.iso.datetime().nullable(),
+    createdAt: z.iso.datetime(),
+    items: z.array(orderItemSchema),
+    payment: z
+      .object({
+        id: idSchema,
+        method: z.enum(PAYMENT_METHODS),
+        status: z.enum(['PENDING', 'PAID', 'FAILED', 'CANCELLED', 'REFUNDED']),
+        amountCents: z.number().int(),
+        providerRef: z.string().nullable(),
+        paidAt: z.iso.datetime().nullable(),
+      })
+      .nullable(),
+  })
+  .meta({ id: 'Order', description: 'Uma entrada de dinheiro: doacao, compra ou bilhete.' });
+
+export const orderListSchema = paginatedSchema(orderSchema, 'OrderList');
+
+/** Linha de uma encomenda: ou aponta para o catalogo, ou e uma doacao livre. */
+const orderLineSchema = z.union([
+  z.object({
+    catalogItemId: idSchema,
+    quantity: z.number().int().positive().max(999).default(1),
+  }),
+  z.object({
+    donation: z.object({
+      purpose: z.enum(DONATION_PURPOSES),
+      amountCents: centsSchema.refine((value) => value > 0, 'A doacao tem de ser maior que zero.'),
+      campaignId: idSchema.optional(),
+    }),
+  }),
+]);
+
+export const createOrderSchema = z
+  .object({
+    lines: z.array(orderLineSchema).min(1).max(50),
+    method: z.enum(PAYMENT_METHODS).optional(),
+    buyerName: z.string().trim().max(120).optional(),
+    buyerPhone: phoneSchema.optional(),
+    buyerUserId: idSchema.optional(),
+    note: z.string().trim().max(400).optional(),
+  })
+  .meta({ id: 'CreateOrderInput' });
+
+export const confirmPaymentSchema = z
+  .object({
+    /**
+     * Identificador do lado de quem pagou: o codigo da confirmacao M-Pesa ou o
+     * numero do comprovativo. E ele que torna a confirmacao idempotente -- se
+     * o mesmo chegar duas vezes, o dinheiro so e creditado uma.
+     */
+    providerRef: z.string().trim().min(3).max(120),
+    paidAt: z.iso.datetime().optional(),
+    note: z.string().trim().max(240).optional(),
+  })
+  .meta({ id: 'ConfirmPaymentInput' });
+
+export const listOrdersQuerySchema = paginationQuerySchema.extend({
+  source: z.enum(REVENUE_SOURCES).optional(),
+  status: z.enum(['PENDING', 'CONFIRMED', 'CANCELLED', 'REFUNDED']).optional(),
+});
+
+// ------------------------------------------------------------------ relatorio
+
+export const revenueSummarySchema = z
+  .object({
+    confirmedTotalCents: z.number().int(),
+    pendingTotalCents: z.number().int(),
+    bySource: z.array(
+      z.object({
+        source: z.enum(REVENUE_SOURCES),
+        totalCents: z.number().int(),
+        orderCount: z.number().int(),
+      }),
+    ),
+    /** Quanto foi creditado a cada beneficiario no periodo. */
+    byBeneficiary: z.array(
+      z.object({
+        beneficiaryId: idSchema,
+        beneficiaryName: z.string(),
+        kind: z.enum(BENEFICIARY_KINDS),
+        creditedCents: z.number().int(),
+      }),
+    ),
+  })
+  .meta({ id: 'RevenueSummary', description: 'As contas a vista: de onde veio e para quem foi.' });
+
+export const churchScopedParamSchema = z.object({ churchId: idSchema });
+export const orderParamSchema = z.object({ churchId: idSchema, orderId: idSchema });
+export const beneficiaryParamSchema = z.object({ churchId: idSchema, beneficiaryId: idSchema });
+
+export type CreateOrderInput = z.infer<typeof createOrderSchema>;
+export type CreateCatalogItemInput = z.infer<typeof createCatalogItemSchema>;
+export type CreateBeneficiaryInput = z.infer<typeof createBeneficiarySchema>;
+export type ConfirmPaymentInput = z.infer<typeof confirmPaymentSchema>;
+export type ListOrdersQuery = z.infer<typeof listOrdersQuerySchema>;
+export type OrderDto = z.infer<typeof orderSchema>;
+export type CatalogItemDto = z.infer<typeof catalogItemSchema>;

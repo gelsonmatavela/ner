@@ -9,6 +9,7 @@ import { createDocument } from 'zod-openapi';
 import { errorResponseSchema, paginationMetaSchema } from '../http/schemas.js';
 import { churchesPaths } from '../modules/churches/churches.docs.js';
 import { healthPaths } from '../modules/health/health.docs.js';
+import { revenuePaths } from '../modules/revenue/revenue.docs.js';
 
 // Sem `env` de proposito (ver nota em churches.docs.ts): assim o documento
 // gera-se tambem em CI, onde nao ha .env nem base de dados.
@@ -39,10 +40,16 @@ export const openApiDocument = createDocument({
   tags: [
     { name: 'Sistema', description: 'Estado e diagnostico da API.' },
     { name: 'Igrejas', description: 'Tenants da plataforma.' },
+    {
+      name: 'Receitas',
+      description:
+        'De onde vem o dinheiro e para quem vai: dizimos, ofertas, artigos, musica, bilhetes e cursos.',
+    },
   ],
   paths: {
     ...healthPaths,
     ...churchesPaths,
+    ...revenuePaths,
   },
   components: {
     securitySchemes: {

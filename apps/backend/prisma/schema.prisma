@@ -59,10 +59,10 @@ model Church {
   legalName String?
   status    ChurchStatus @default(PENDING)
 
-  email   String?
-  phone   String?
-  address String?
-  city    String?
+  email    String?
+  phone    String?
+  address  String?
+  city     String?
   province String?
 
   // Tema por tenant (a Platform le isto para aplicar as CSS variables).
@@ -77,7 +77,14 @@ model Church {
   /// pagamento activos, etc.). Chaves documentadas no modulo que as usa.
   settings Json?
 
-  memberships Membership[]
+  memberships   Membership[]
+  beneficiaries Beneficiary[]
+  campaigns     Campaign[]
+  catalogItems  CatalogItem[]
+  orders        Order[]
+  payments      Payment[]
+  ledgerEntries LedgerEntry[]
+  payouts       Payout[]
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -110,7 +117,9 @@ model User {
   phoneVerifiedAt DateTime?
   lastLoginAt     DateTime?
 
-  memberships Membership[]
+  memberships   Membership[]
+  beneficiaries Beneficiary[]
+  orders        Order[]
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -148,4 +157,396 @@ model Membership {
   @@index([churchId, role])
   @@index([userId])
   @@map("memberships")
+}
+
+// ---------------------------------------------------------------------------
+// Receitas
+//
+// A igreja arrecada por varias vias -- dizimos, ofertas, campanhas, artigos,
+// musica, bilhetes e cursos -- e algumas delas dividem o dinheiro com
+// terceiros (o cantor, por exemplo).
+//
+// Para as contas ficarem "a vista", tudo passa pelo mesmo caminho:
+//
+//   CatalogItem (o que se oferece)  ->  Order + OrderItem (quem levou)
+//        |                                        |
+//     SplitRule (quem recebe o que)      OrderItemSplit (quanto coube a cada
+//                                        um, congelado no momento da venda)
+//                                                 |
+//   Payment (como o dinheiro entrou)  ->  LedgerEntry (credito por beneficiario)
+//                                                 |
+//                                         Payout (liquidacao em lote)
+//
+// Regras que o codigo faz cumprir:
+//   * dinheiro em centavos inteiros, sempre;
+//   * as parcelas de uma venda somam exactamente o total (ver splitAmount em
+//     @igreja/shared);
+//   * a divisao usada fica gravada na venda: mudar a percentagem do artista
+//     amanha nao reescreve o que ja foi vendido;
+//   * um pagamento so credita a razao uma vez, mesmo que o webhook repita.
+// ---------------------------------------------------------------------------
+
+enum RevenueSource {
+  DONATION // dizimo, oferta ou campanha
+  PRODUCT // artigo fisico: livro, artesanato, mel
+  DIGITAL // musica, album, e-book -- tipicamente com divisao
+  EVENT_TICKET // culto ou reuniao especial com bilhete
+  COURSE // curso ou formacao
+  SPACE // aluguer de espaco
+  SERVICE // servico prestado a comunidade
+}
+
+enum DonationPurpose {
+  TITHE
+  OFFERING
+  CAMPAIGN
+}
+
+enum BeneficiaryKind {
+  CHURCH // a propria igreja
+  ARTIST // cantor, coro, autor
+  MINISTRY // um ministerio com fundo proprio
+  PARTNER // parceiro externo
+  PLATFORM // comissao da plataforma
+}
+
+enum OrderStatus {
+  PENDING // criada, a espera de pagamento
+  CONFIRMED // paga (ou gratuita) -- a razao ja foi creditada
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  MPESA
+  EMOLA
+  MKESH
+  CARD
+  BANK_TRANSFER
+  CASH // numerario recolhido no culto, registado pelo tesoureiro
+}
+
+enum LedgerDirection {
+  CREDIT // entrou para o beneficiario
+  DEBIT // saiu (pagamento ao artista, reembolso)
+}
+
+enum PayoutStatus {
+  PENDING
+  PAID
+  FAILED
+}
+
+/// Quem pode receber dinheiro: a igreja, um cantor, um ministerio, a plataforma.
+model Beneficiary {
+  id       String          @id @default(cuid())
+  churchId String
+  kind     BeneficiaryKind
+  name     String
+
+  /// Quando o beneficiario e uma pessoa com conta na plataforma.
+  userId      String?
+  /// Numero da carteira movel para onde se faz a liquidacao (E.164).
+  payoutPhone String?
+
+  /// A igreja tem exactamente um beneficiario proprio: o destino por defeito
+  /// de tudo o que nao e dividido.
+  isChurchDefault Boolean @default(false)
+
+  active Boolean @default(true)
+
+  church        Church           @relation(fields: [churchId], references: [id], onDelete: Cascade)
+  user          User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  splitRules    SplitRule[]
+  orderSplits   OrderItemSplit[]
+  ledgerEntries LedgerEntry[]
+  payouts       Payout[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([churchId, kind])
+  @@index([churchId, isChurchDefault])
+  @@index([userId])
+  @@map("beneficiaries")
+}
+
+/// Campanha com meta: "cobertura do templo", "machamba comunitaria".
+model Campaign {
+  id       String  @id @default(cuid())
+  churchId String
+  slug     String
+  title    String
+  summary  String?
+
+  goalCents Int       @default(0)
+  active    Boolean   @default(true)
+  startsAt  DateTime?
+  endsAt    DateTime?
+
+  church Church      @relation(fields: [churchId], references: [id], onDelete: Cascade)
+  items  OrderItem[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@unique([churchId, slug])
+  @@index([churchId, active])
+  @@map("campaigns")
+}
+
+/// Tudo o que a igreja oferece, pago ou gratuito.
+///
+/// Um culto aberto e um CatalogItem com priceCents = 0 e inscricao activa: nao
+/// gera pagamento, mas gera registo de quem vem.
+model CatalogItem {
+  id       String        @id @default(cuid())
+  churchId String
+  source   RevenueSource
+  slug     String
+  name     String
+  summary  String?
+
+  /// 0 = gratuito. Nunca Float: centavos inteiros.
+  priceCents Int     @default(0)
+  currency   String  @default("MZN")
+  active     Boolean @default(true)
+
+  /// Para bilhetes e cursos: quando acontece e quantos lugares ha.
+  startsAt             DateTime?
+  endsAt               DateTime?
+  capacity             Int?
+  requiresRegistration Boolean   @default(false)
+
+  /// Artigos fisicos com stock. null = sem controlo de stock.
+  stock Int?
+
+  church     Church      @relation(fields: [churchId], references: [id], onDelete: Cascade)
+  splitRules SplitRule[]
+  orderItems OrderItem[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@unique([churchId, slug])
+  @@index([churchId, source, active])
+  @@index([churchId, startsAt])
+  @@map("catalog_items")
+}
+
+/// Como se reparte o dinheiro de um artigo. Em pontos base: 7000 = 70%.
+/// As regras de um artigo tem de somar 10 000 -- o servico valida antes de
+/// gravar e o motor de divisao recusa o resto.
+model SplitRule {
+  id            String @id @default(cuid())
+  catalogItemId String
+  beneficiaryId String
+  basisPoints   Int
+
+  catalogItem CatalogItem @relation(fields: [catalogItemId], references: [id], onDelete: Cascade)
+  beneficiary Beneficiary @relation(fields: [beneficiaryId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([catalogItemId, beneficiaryId])
+  @@index([beneficiaryId])
+  @@map("split_rules")
+}
+
+/// Uma entrada de dinheiro: uma doacao, uma compra, um bilhete.
+model Order {
+  id        String        @id @default(cuid())
+  churchId  String
+  /// Referencia legivel para dar ao contribuinte: VN-2026-000123
+  reference String
+  source    RevenueSource
+  status    OrderStatus   @default(PENDING)
+
+  totalCents Int
+  currency   String @default("MZN")
+
+  /// Quem deu/comprou. Anonimo e permitido: o telefone chega para o recibo.
+  buyerUserId String?
+  buyerName   String?
+  buyerPhone  String?
+  note        String?
+
+  confirmedAt DateTime?
+  cancelledAt DateTime?
+
+  church  Church      @relation(fields: [churchId], references: [id], onDelete: Cascade)
+  buyer   User?       @relation(fields: [buyerUserId], references: [id], onDelete: SetNull)
+  items   OrderItem[]
+  payment Payment?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@unique([churchId, reference])
+  @@index([churchId, status, createdAt])
+  @@index([churchId, source])
+  @@index([buyerUserId])
+  @@map("orders")
+}
+
+/// Linha da encomenda. E aqui que vive a divisao, porque ela muda de artigo
+/// para artigo: o livro fica todo para a igreja, o album divide com o cantor.
+model OrderItem {
+  id      String @id @default(cuid())
+  orderId String
+
+  catalogItemId String?
+  campaignId    String?
+
+  description    String
+  quantity       Int    @default(1)
+  unitPriceCents Int
+  totalCents     Int
+
+  /// So para source = DONATION.
+  donationPurpose DonationPurpose?
+
+  order       Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  catalogItem CatalogItem?     @relation(fields: [catalogItemId], references: [id], onDelete: SetNull)
+  campaign    Campaign?        @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  splits      OrderItemSplit[]
+
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+  @@index([catalogItemId])
+  @@index([campaignId])
+  @@map("order_items")
+}
+
+/// Quanto coube a cada beneficiario nesta linha, congelado no momento da venda.
+model OrderItemSplit {
+  id            String @id @default(cuid())
+  orderItemId   String
+  beneficiaryId String
+
+  /// A percentagem usada nesta venda, nao a actual.
+  basisPoints Int
+  amountCents Int
+
+  orderItem   OrderItem    @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  beneficiary Beneficiary  @relation(fields: [beneficiaryId], references: [id], onDelete: Restrict)
+  ledgerEntry LedgerEntry?
+
+  createdAt DateTime @default(now())
+
+  @@unique([orderItemId, beneficiaryId])
+  @@index([beneficiaryId])
+  @@map("order_item_splits")
+}
+
+/// Como o dinheiro entrou. Uma encomenda gratuita nao tem pagamento nenhum.
+model Payment {
+  id       String        @id @default(cuid())
+  churchId String
+  orderId  String        @unique
+  method   PaymentMethod
+  status   PaymentStatus @default(PENDING)
+
+  amountCents Int
+  currency    String @default("MZN")
+
+  payerPhone String?
+
+  /// Identificador do lado do provedor (M-Pesa, e-Mola) ou do comprovativo
+  /// manual. E UNICO por igreja: e o que impede o mesmo pagamento de ser
+  /// confirmado duas vezes quando o webhook repete.
+  providerRef     String?
+  /// Resposta crua do provedor, para auditoria.
+  providerPayload Json?
+
+  paidAt        DateTime?
+  failureReason String?
+
+  church Church @relation(fields: [churchId], references: [id], onDelete: Cascade)
+  order  Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@unique([churchId, providerRef])
+  @@index([churchId, status])
+  @@index([churchId, method])
+  @@map("payments")
+}
+
+/// A razao: uma linha por movimento de cada beneficiario.
+///
+/// O saldo de um beneficiario e a soma dos creditos menos os debitos -- nao ha
+/// campo "saldo" em lado nenhum, para nao haver duas versoes da verdade.
+model LedgerEntry {
+  id            String          @id @default(cuid())
+  churchId      String
+  beneficiaryId String
+  direction     LedgerDirection
+  amountCents   Int
+  source        RevenueSource?
+  description   String
+  occurredAt    DateTime        @default(now())
+
+  /// Credito que veio de uma venda. A unicidade e a garantia de que um
+  /// pagamento confirmado duas vezes nao credita duas vezes.
+  orderItemSplitId String? @unique
+
+  /// Debito que faz parte de uma liquidacao.
+  payoutId String?
+
+  church         Church          @relation(fields: [churchId], references: [id], onDelete: Cascade)
+  beneficiary    Beneficiary     @relation(fields: [beneficiaryId], references: [id], onDelete: Restrict)
+  orderItemSplit OrderItemSplit? @relation(fields: [orderItemSplitId], references: [id], onDelete: SetNull)
+  payout         Payout?         @relation(fields: [payoutId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([churchId, beneficiaryId, occurredAt])
+  @@index([churchId, source])
+  @@index([payoutId])
+  @@map("ledger_entries")
+}
+
+/// Liquidacao: o que se pagou ao cantor num lote, com recibo.
+model Payout {
+  id            String       @id @default(cuid())
+  churchId      String
+  beneficiaryId String
+  status        PayoutStatus @default(PENDING)
+
+  amountCents Int
+  method      PaymentMethod
+  reference   String
+  destination String?
+  note        String?
+
+  paidAt        DateTime?
+  failureReason String?
+
+  church      Church        @relation(fields: [churchId], references: [id], onDelete: Cascade)
+  beneficiary Beneficiary   @relation(fields: [beneficiaryId], references: [id], onDelete: Restrict)
+  entries     LedgerEntry[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([churchId, reference])
+  @@index([churchId, beneficiaryId, status])
+  @@map("payouts")
 }

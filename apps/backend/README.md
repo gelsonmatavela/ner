@@ -13,6 +13,95 @@ pnpm --filter backend db:seed
 pnpm --filter backend dev
 ```
 
+## Como a igreja arrecada dinheiro
+
+Todas as fontes de receita passam pelo mesmo caminho, para as contas ficarem
+num sitio so:
+
+```
+CatalogItem (o que se oferece)  ->  Order + OrderItem (quem levou)
+     |                                        |
+  SplitRule (quem recebe o que)      OrderItemSplit (quanto coube a cada um,
+                                     congelado no momento da venda)
+                                              |
+Payment (como o dinheiro entrou)  ->  LedgerEntry (credito por beneficiario)
+                                              |
+                                      Payout (liquidacao em lote)
+```
+
+| Fonte              | Como entra                                                               |
+| ------------------ | ------------------------------------------------------------------------ |
+| Dizimo e oferta    | linha de doacao com valor livre, 100% para a igreja                      |
+| Campanha           | doacao ligada a uma `Campaign` com meta                                  |
+| Artigos            | `CatalogItem` com `stock`; baixa so quando o dinheiro entra              |
+| Musica             | `CatalogItem` com `SplitRule`: ex. 70% cantor, 25% igreja, 5% plataforma |
+| Cultos e encontros | `CatalogItem` com bilhete; `priceCents: 0` = entrada livre               |
+| Cursos             | igual aos bilhetes, com inscricao                                        |
+
+### As tres regras que o codigo faz cumprir
+
+**1. O preco vem do catalogo, nunca do cliente.** Quem faz o pedido diz o que
+quer e quantos; o valor e lido do `CatalogItem`. Um cliente que envie
+`priceCents: 1` recebe na mesma a conta certa.
+
+**2. As parcelas somam exactamente o total.** `splitAmount` (em
+`@igreja/shared`) usa pontos base inteiros e o metodo do maior resto: 333,33 MT
+divididos em 70/30 dao 233,33 + 100,00, nunca 233,33 + 99,99. Ha um teste que
+verifica a soma em todos os valores de 1 a 2000 centavos.
+
+**3. Confirmar duas vezes nao cria dinheiro.** `LedgerEntry.orderItemSplitId` e
+uma coluna UNICA: a idempotencia nao depende de o codigo se lembrar, esta no
+esquema. Repetir `POST /orders/:id/confirm` com o mesmo `providerRef` devolve o
+mesmo resultado sem creditar outra vez; com um `providerRef` diferente numa
+encomenda ja paga, responde 409.
+
+Outras decisoes que valem a pena saber:
+
+- A divisao usada fica **gravada na venda**. Mudar a percentagem do cantor
+  amanha nao reescreve o que ja foi vendido.
+- **Nao existe campo "saldo".** O saldo de um beneficiario e sempre somado da
+  razao (creditos menos debitos), para nao haver duas versoes da verdade.
+- Uma encomenda **gratuita nao gera pagamento**: nasce confirmada e fica so o
+  registo de quem se inscreveu.
+
+### Exemplo: vender um album com divisao
+
+```bash
+BASE=http://localhost:3333/v1/churches/$CHURCH_ID
+
+# 1. registar o cantor como beneficiario
+curl -s -X POST $BASE/beneficiaries -H 'Content-Type: application/json' \
+  -d '{"kind":"ARTIST","name":"Coro Vida Nova","payoutPhone":"+258841234567"}'
+
+# 2. por o album no catalogo, 70% para o cantor e 30% para a igreja
+curl -s -X POST $BASE/catalog -H 'Content-Type: application/json' -d '{
+  "source":"DIGITAL","slug":"album-vida-nova","name":"Album Vida Nova",
+  "priceCents":100000,
+  "splits":[{"beneficiaryId":"<cantor>","basisPoints":7000},
+            {"beneficiaryId":"<igreja>","basisPoints":3000}]}'
+
+# 3. alguem compra
+curl -s -X POST $BASE/orders -H 'Content-Type: application/json' \
+  -d '{"lines":[{"catalogItemId":"<album>","quantity":1}],"method":"MPESA","buyerPhone":"+258851234567"}'
+
+# 4. o pagamento confirma-se com o codigo do M-Pesa (repetir e seguro)
+curl -s -X POST $BASE/orders/<id>/confirm -H 'Content-Type: application/json' \
+  -d '{"providerRef":"MP240912.1430.A12345"}'
+
+# 5. quanto e que o cantor tem a receber
+curl -s $BASE/beneficiaries/<cantor>/balance
+```
+
+### O que falta nesta parte
+
+- **Liquidacao (`Payout`)**: o modelo existe e o saldo ja e calculado, mas falta
+  o endpoint que fecha o lote e cria o debito.
+- **Adaptador M-Pesa/e-Mola**: a confirmacao e hoje manual (o tesoureiro regista
+  o comprovativo). O webhook do provedor encaixa no mesmo `confirmPayment`, que
+  ja e idempotente.
+- **Reembolsos**: `splitAmount` ja divide valores negativos de forma simetrica,
+  mas o fluxo ainda nao existe.
+
 ## Estrutura
 
 ```
