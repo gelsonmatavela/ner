@@ -26,6 +26,10 @@ export type CatalogItemWithRules = Prisma.CatalogItemGetPayload<{
   include: { splitRules: { include: { beneficiary: { select: { id: true; name: true } } } } };
 }>;
 
+export type PayoutWithBeneficiary = Prisma.PayoutGetPayload<{
+  include: { beneficiary: { select: { id: true; name: true } } };
+}>;
+
 export const revenueRepository = {
   // ------------------------------------------------------------ beneficiarios
 
@@ -109,6 +113,67 @@ export const revenueRepository = {
 
   findPaymentByProviderRef(churchId: string, providerRef: string, tx: Tx = prisma) {
     return tx.payment.findFirst({ where: { churchId, providerRef } });
+  },
+
+  // -------------------------------------------------------------- pagamentos
+
+  findPaymentByOrderId(churchId: string, orderId: string, tx: Tx = prisma) {
+    return tx.payment.findFirst({ where: { churchId, orderId } });
+  },
+
+  /**
+   * Procura global, SEM churchId -- e o unico sitio em todo o modulo onde isso
+   * acontece, e tem motivo: o webhook do NetShop chega sem saber de que igreja
+   * e a transaccao. A igreja e deduzida do pagamento encontrado, e e com ela
+   * que todo o resto do processamento continua a filtrar.
+   */
+  findPaymentForWebhook(params: { paymentId?: string; chargeId?: string }, tx: Tx = prisma) {
+    const or: Prisma.PaymentWhereInput[] = [];
+    if (params.paymentId) or.push({ id: params.paymentId });
+    if (params.chargeId) or.push({ providerChargeId: params.chargeId });
+    if (or.length === 0) return Promise.resolve(null);
+
+    return tx.payment.findFirst({ where: { OR: or } });
+  },
+
+  updatePayment(paymentId: string, data: Prisma.PaymentUpdateInput, tx: Tx = prisma) {
+    return tx.payment.update({ where: { id: paymentId }, data });
+  },
+
+  // ------------------------------------------------------------------ payouts
+
+  findPayoutByReference(churchId: string, reference: string, tx: Tx = prisma) {
+    return tx.payout.findFirst({ where: { churchId, reference } });
+  },
+
+  findPayoutById(churchId: string, payoutId: string, tx: Tx = prisma) {
+    return tx.payout.findFirst({
+      where: { id: payoutId, churchId },
+      include: { beneficiary: { select: { id: true, name: true } } },
+    });
+  },
+
+  /** Como no webhook das cobrancas: o callback do payout vem sem igreja. */
+  findPayoutForWebhook(params: { payoutId?: string; providerPayoutId?: string }, tx: Tx = prisma) {
+    const or: Prisma.PayoutWhereInput[] = [];
+    if (params.payoutId) or.push({ id: params.payoutId });
+    if (params.providerPayoutId) or.push({ providerPayoutId: params.providerPayoutId });
+    if (or.length === 0) return Promise.resolve(null);
+
+    return tx.payout.findFirst({ where: { OR: or } });
+  },
+
+  findPayouts(params: { where: Prisma.PayoutWhereInput; skip: number; take: number }) {
+    return Promise.all([
+      prisma.payout.findMany({
+        where: params.where,
+        skip: params.skip,
+        take: params.take,
+        orderBy: { createdAt: 'desc' },
+        include: { beneficiary: { select: { id: true, name: true } } },
+      }),
+      prisma.payout.count({ where: params.where }),
+    ]).then(([data, total]) => ({ data, total }));
   },
 
   // ------------------------------------------------------------------- razao

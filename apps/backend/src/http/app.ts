@@ -50,6 +50,13 @@ export function createApp(): Express {
 
   app.use(helmet());
   app.use(buildCors());
+
+  // O webhook do NetShop e autenticado por HMAC-SHA256 sobre o corpo CRU. Tem
+  // de ser montado antes do express.json: um corpo parseado e reserializado
+  // nao reproduz os bytes assinados (ordem das chaves, espacos, escapes) e a
+  // assinatura nunca fecharia.
+  app.use('/v1/webhooks/netshop', express.raw({ type: '*/*', limit: '1mb' }));
+
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));
   app.use(globalRateLimit);

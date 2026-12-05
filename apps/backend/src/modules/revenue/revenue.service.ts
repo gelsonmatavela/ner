@@ -37,7 +37,7 @@ import type {
 // ---------------------------------------------------------------- utilitarios
 
 /** VN-2026-7KQ3F1. Curta de propósito: vai num SMS e dita-se ao telefone. */
-function buildReference(prefix: string): string {
+export function buildReference(prefix: string): string {
   const year = new Date().getFullYear();
   const suffix = randomBytes(4).toString('hex').toUpperCase().slice(0, 6);
   return `${prefix}-${year}-${suffix}`;
@@ -71,7 +71,7 @@ function toCatalogItemDto(item: CatalogItemWithRules): CatalogItemDto {
   };
 }
 
-function toOrderDto(order: OrderWithDetail): OrderDto {
+export function toOrderDto(order: OrderWithDetail): OrderDto {
   return {
     id: order.id,
     reference: order.reference,
@@ -428,7 +428,11 @@ export async function listOrders(
  * para a mesma encomenda, a base de dados recusa a segunda. A idempotencia nao
  * depende de o codigo se lembrar -- esta no esquema.
  */
-async function creditLedger(tx: Tx, churchId: string, order: OrderWithDetail): Promise<void> {
+export async function creditLedger(
+  tx: Tx,
+  churchId: string,
+  order: OrderWithDetail,
+): Promise<void> {
   const rows: Prisma.LedgerEntryCreateManyInput[] = [];
 
   for (const item of order.items) {

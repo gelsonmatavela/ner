@@ -72,6 +72,8 @@ export const errorResponses = {
   422: { description: 'Dados invalidos', content: errorContent },
   429: { description: 'Demasiados pedidos', content: errorContent },
   500: { description: 'Erro interno', content: errorContent },
+  /** Um servico externo (gateway de pagamentos) falhou ou nao respondeu. */
+  502: { description: 'Falha no provedor externo', content: errorContent },
 } as const;
 
 /** Identificador cuid gerado pelo Prisma. */

@@ -52,8 +52,45 @@ const envSchema = z
       .string()
       .optional()
       .transform((value) => value !== 'false'),
+
+    // ---------------------------------------------------------------- NetShop
+    // Gateway mocambicana: M-Pesa, e-Mola, mKesh e Visa/Mastercard.
+    // NAO existe ambiente de testes -- a API e 100% LIVE. Qualquer chamada
+    // feita em desenvolvimento com chaves reais move dinheiro real.
+    NETSHOP_BASE_URL: z.url().default('https://www.netshop.co.mz/api/v1'),
+    NETSHOP_API_KEY: z.string().min(1).optional(),
+    /** Identificador de 6 digitos do merchant (header X-Wallet-ID). */
+    NETSHOP_WALLET_ID: z
+      .string()
+      .regex(/^\d{4,10}$/, 'NETSHOP_WALLET_ID e o numero do merchant, so digitos')
+      .optional(),
+    NETSHOP_WEBHOOK_SECRET: z.string().min(1).optional(),
+    /**
+     * Unidade do campo `amount` da gateway. A documentacao nao a declara; a
+     * tabela de minimos ("M-Pesa: 10 MT") so fecha se for o metical inteiro.
+     * Se o NetShop confirmar que espera centavos, mude para `cent` -- nao ha
+     * mais nenhum sitio no codigo a corrigir.
+     */
+    NETSHOP_AMOUNT_UNIT: z.enum(['metical', 'cent']).default('metical'),
+    NETSHOP_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
+    /** Para onde o NetShop devolve o cliente depois do checkout de cartao. */
+    NETSHOP_RETURN_URL: z.url().optional(),
   })
   .superRefine((env, ctx) => {
+    // As tres credenciais andam juntas: meia configuracao so falha mais tarde,
+    // ja com um cliente a espera de pagar.
+    const netshop = ['NETSHOP_API_KEY', 'NETSHOP_WALLET_ID', 'NETSHOP_WEBHOOK_SECRET'] as const;
+    const preenchidas = netshop.filter((key) => env[key]);
+    if (preenchidas.length > 0 && preenchidas.length < netshop.length) {
+      for (const key of netshop.filter((item) => !env[item])) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [key],
+          message: `${key} e obrigatorio quando o NetShop esta configurado`,
+        });
+      }
+    }
+
     if (env.NODE_ENV !== 'production') return;
     for (const key of ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET'] as const) {
       if (!env[key]) {

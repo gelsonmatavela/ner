@@ -84,23 +84,119 @@ curl -s -X POST $BASE/catalog -H 'Content-Type: application/json' -d '{
 curl -s -X POST $BASE/orders -H 'Content-Type: application/json' \
   -d '{"lines":[{"catalogItemId":"<album>","quantity":1}],"method":"MPESA","buyerPhone":"+258851234567"}'
 
-# 4. o pagamento confirma-se com o codigo do M-Pesa (repetir e seguro)
+# 4a. pagar pela gateway -- o cliente recebe o pedido no telemovel
+curl -s -X POST $BASE/orders/<id>/checkout -H 'Content-Type: application/json' \
+  -d '{"method":"MPESA","payerPhone":"+258851234567"}'
+
+# 4b. ou confirmar a mao, com o codigo do M-Pesa (repetir e seguro)
 curl -s -X POST $BASE/orders/<id>/confirm -H 'Content-Type: application/json' \
   -d '{"providerRef":"MP240912.1430.A12345"}'
 
 # 5. quanto e que o cantor tem a receber
 curl -s $BASE/beneficiaries/<cantor>/balance
+
+# 6. pagar-lhe a parte dele, para o M-Pesa registado
+curl -s -X POST $BASE/payouts -H 'Content-Type: application/json' \
+  -d '{"beneficiaryId":"<cantor>","method":"MPESA"}'
 ```
+
+## Pagamentos: a gateway NetShop
+
+O dinheiro entra por duas vias, e ambas acabam no mesmo sitio (a razao):
+
+1. **Gateway** (`POST .../orders/:id/checkout`) — M-Pesa, e-Mola, mKesh e
+   Visa/Mastercard, pelo [NetShop](https://www.netshop.co.mz).
+2. **Manual** (`POST .../orders/:id/confirm`) — o tesoureiro regista o
+   comprovativo de uma transferencia ou do numerario recolhido no culto.
+
+### A API do NetShop e 100% LIVE
+
+Nao ha sandbox, nao ha subdominio de testes, nao ha chaves de brincar. Com
+`NETSHOP_API_KEY` preenchida, **uma chamada feita a partir da sua maquina move
+dinheiro real**. Em desenvolvimento, deixe as credenciais em branco: a
+aplicacao arranca na mesma e so o caminho manual fica disponivel.
+
+Antes de abrir os pagamentos ao publico:
+
+```bash
+curl -s http://localhost:3333/v1/integrations/netshop/health
+# { "configured": true, "reachable": true, "canonicalHost": true, ... }
+```
+
+`canonicalHost: false` significa que a `NETSHOP_BASE_URL` esta errada — o unico
+dominio valido e `https://www.netshop.co.mz/api/v1`, sem subdominios.
+
+### Como um pagamento chega ao fim
+
+```
+POST /checkout ──> NetShop cria a cobranca
+                        │
+       ┌────────────────┼────────────────┐
+       │                │                │
+   resposta         webhook          GET /payment
+   sincrona     charge.paid           (polling)
+       │                │                │
+       └────────────────┴────────────────┘
+                        │
+                 settleCharge()  ← o unico caminho
+                        │
+           razao creditada UMA vez (ledger_entries.orderItemSplitId e UNICO)
+```
+
+Os tres caminhos entram pela mesma funcao, e a actualizacao e condicionada ao
+estado anterior: **quem apanhar a transicao e que credita**. O webhook e o
+polling do browser chegam quase sempre ao mesmo tempo; sem isto, a encomenda
+seria creditada duas vezes.
+
+- **Idempotencia por tentativa.** A chave enviada ao NetShop e derivada de
+  `(paymentId, attemptCount)`. Duplo clique reaproveita a cobranca; tentar de
+  novo depois de falhar cria uma cobranca nova — senao quem erra o PIN ficava
+  preso a resposta falhada para sempre.
+- **O valor confirmado tem de bater certo.** Se a gateway confirmar um valor
+  diferente do pedido, **nao se credita nada** e fica registado para a
+  tesouraria verificar. Creditar o valor errado em silencio e pior do que nao
+  creditar.
+- **Cartao vs carteira.** O cartao devolve `checkoutUrl` (pagina segura do
+  NetShop, o numero nunca passa por nos); as carteiras confirmam no telemovel.
+- **Webhook assinado.** `POST /v1/webhooks/netshop` valida o header
+  `X-NetShop-Signature` (HMAC-SHA256) sobre o **corpo cru** — montado em
+  `app.ts` com `express.raw` antes do parser de JSON, porque um corpo
+  reserializado nao reproduz os bytes assinados.
+
+### Unidade do campo `amount`
+
+A documentacao do NetShop nunca declara a unidade. A tabela de minimos
+("M-Pesa: 10 MT") so fecha se for o **metical inteiro**, e e isso que
+assumimos. Guardamos centavos, por isso `toGatewayAmount()` divide por 100 e
+**recusa valores com centavos** em vez de arredondar — arredondar faria o
+cliente pagar um valor diferente do que viu no ecra.
+
+Se o NetShop confirmar que espera centavos, mude `NETSHOP_AMOUNT_UNIT=cent`;
+nao ha mais nenhum sitio no codigo a corrigir. Enquanto a assuncao estiver
+errada, a verificacao de valor impede qualquer credito — falha ruidosa em vez
+de contas erradas em silencio.
+
+### Liquidacoes (payouts)
+
+`POST .../payouts` envia dinheiro da carteira NetShop da igreja para o M-Pesa
+ou e-Mola do beneficiario. O saldo e somado da razao no momento do pedido e
+liquidar mais do que entrou e recusado. Quando a gateway confirma, a razao
+recebe um **debito unico** — `ledger_entries.payoutId` e UNIQUE, por isso um
+callback repetido nao debita duas vezes.
+
+Nota da documentacao: payouts B2C por API estao disponiveis apenas a contas
+autorizadas; os restantes merchants pedem o saque pelo painel.
 
 ### O que falta nesta parte
 
-- **Liquidacao (`Payout`)**: o modelo existe e o saldo ja e calculado, mas falta
-  o endpoint que fecha o lote e cria o debito.
-- **Adaptador M-Pesa/e-Mola**: a confirmacao e hoje manual (o tesoureiro regista
-  o comprovativo). O webhook do provedor encaixa no mesmo `confirmPayment`, que
-  ja e idempotente.
-- **Reembolsos**: `splitAmount` ja divide valores negativos de forma simetrica,
-  mas o fluxo ainda nao existe.
+- **Reembolsos**: o cliente da gateway ja tem `createRefund()` e `splitAmount`
+  divide valores negativos de forma simetrica, mas falta o endpoint que estorna
+  a razao.
+- **Checkout transparente de cartao** (campos seguros no nosso site): hoje
+  usamos a pagina hospedada do NetShop.
+- **Subscricoes** (`/subscriptions`): dizimo por debito directo em cartao.
+  A gateway suporta; nos ainda nao.
+- **`dispute.opened`**: o evento chega e e aceite, mas ainda nao e tratado.
 
 ## Estrutura
 
@@ -112,6 +208,7 @@ prisma/
 src/
   config/env.ts          variaveis de ambiente validadas com Zod (falha no arranque)
   lib/                   logger (pino), prisma, erros da aplicacao
+    netshop.ts           cliente da gateway -- so fala com a API, nao toca na BD
   http/
     app.ts               montagem do Express e ordem dos middlewares
     routes.ts            mapa de rotas (/health, /v1/*)
@@ -119,6 +216,7 @@ src/
     schemas.ts           blocos reutilizados (paginacao, erros, ids)
     middlewares/         log, rate limit, 404, error handler
   modules/<modulo>/      routes -> controller -> service -> repository
+    revenue.gateway.ts   ponte entre as encomendas e o NetShop (liquidacao)
   docs/                  documento OpenAPI e export para o api-client
   generated/prisma/      cliente Prisma (gerado, fora do controlo de versoes)
   server.ts              arranque e encerramento limpo

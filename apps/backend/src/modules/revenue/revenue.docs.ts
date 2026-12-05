@@ -10,16 +10,25 @@ import {
   beneficiarySchema,
   catalogItemListSchema,
   catalogItemSchema,
+  checkoutSchema,
   churchScopedParamSchema,
   confirmPaymentSchema,
   createBeneficiarySchema,
   createCatalogItemSchema,
   createOrderSchema,
+  createPayoutSchema,
+  gatewayHealthSchema,
   listOrdersQuerySchema,
+  listPayoutsQuerySchema,
   orderListSchema,
   orderParamSchema,
   orderSchema,
+  paymentStateSchema,
+  payoutListSchema,
+  payoutParamSchema,
+  payoutSchema,
   revenueSummarySchema,
+  startCheckoutSchema,
 } from './revenue.schemas.js';
 
 const TAGS = ['Receitas'];
@@ -226,6 +235,203 @@ export const revenuePaths: ZodOpenApiPathsObject = {
           content: { 'application/json': { schema: revenueSummarySchema } },
         },
         404: errorResponses[404],
+        500: errorResponses[500],
+      },
+    },
+  },
+
+  // ------------------------------------------------------------- pagamentos
+
+  '/v1/churches/{churchId}/orders/{orderId}/checkout': {
+    post: {
+      summary: 'Pagar pela gateway (NetShop)',
+      description: [
+        'Cria a cobranca no NetShop e devolve o que o cliente tem de fazer a seguir.',
+        '',
+        '- **Carteiras moveis** (M-Pesa, e-Mola, mKesh): o cliente recebe o pedido',
+        '  no telemovel e marca o PIN. Normalmente responde `pending`; consulte',
+        '  depois `GET .../payment` de 5 em 5 segundos.',
+        '- **Cartao**: devolve `checkoutUrl` -- redireccione o comprador para la.',
+        '',
+        'Repetir a chamada enquanto a mesma tentativa esta em curso reaproveita a',
+        'cobranca (idempotencia). Depois de uma falha, cria uma tentativa nova.',
+        '',
+        'ATENCAO: a API do NetShop e 100% LIVE. Nao ha ambiente de testes -- cada',
+        'chamada a este endpoint com credenciais reais move dinheiro real.',
+      ].join('\n'),
+      tags: TAGS,
+      requestParams: { path: orderParamSchema },
+      requestBody: {
+        required: true,
+        content: { 'application/json': { schema: startCheckoutSchema } },
+      },
+      responses: {
+        200: {
+          description: 'Cobranca criada',
+          content: { 'application/json': { schema: checkoutSchema } },
+        },
+        400: errorResponses[400],
+        404: errorResponses[404],
+        409: errorResponses[409],
+        422: errorResponses[422],
+        429: errorResponses[429],
+        500: errorResponses[500],
+        502: errorResponses[502],
+      },
+    },
+  },
+
+  '/v1/churches/{churchId}/orders/{orderId}/payment': {
+    get: {
+      summary: 'Estado do pagamento',
+      description: [
+        'Consulta a gateway e reconcilia o estado local. E a FONTE DE VERDADE:',
+        'se o webhook se perder, e por aqui que o pagamento acaba por ser',
+        'liquidado.',
+        '',
+        'Pode ser chamado em ciclo (5 a 10 segundos) enquanto o estado for',
+        '`PENDING`. Quando o pagamento ja esta num estado terminal responde do',
+        'registo local, sem ir a gateway.',
+      ].join('\n'),
+      tags: TAGS,
+      requestParams: { path: orderParamSchema },
+      responses: {
+        200: {
+          description: 'Estado actual',
+          content: { 'application/json': { schema: paymentStateSchema } },
+        },
+        404: errorResponses[404],
+        500: errorResponses[500],
+        502: errorResponses[502],
+      },
+    },
+  },
+
+  // ---------------------------------------------------------------- payouts
+
+  '/v1/churches/{churchId}/payouts': {
+    get: {
+      summary: 'Listar liquidacoes',
+      description: 'O que ja foi pago a cada beneficiario, e o que falhou.',
+      tags: TAGS,
+      requestParams: { path: churchScopedParamSchema, query: listPayoutsQuerySchema },
+      responses: {
+        200: {
+          description: 'Liquidacoes',
+          content: { 'application/json': { schema: payoutListSchema } },
+        },
+        404: errorResponses[404],
+        500: errorResponses[500],
+      },
+    },
+    post: {
+      summary: 'Liquidar o saldo de um beneficiario',
+      description: [
+        'Envia dinheiro da carteira NetShop da igreja para o M-Pesa ou e-Mola do',
+        'beneficiario -- a parte do cantor nas vendas do album, por exemplo.',
+        '',
+        'O saldo e somado da razao no momento do pedido; liquidar mais do que',
+        'entrou e recusado com 400. Omitir `amountCents` liquida o saldo todo.',
+        '',
+        'Quando a gateway confirma, a razao recebe um DEBITO -- uma unica vez,',
+        'garantido pelo esquema.',
+      ].join('\n'),
+      tags: TAGS,
+      requestParams: { path: churchScopedParamSchema },
+      requestBody: {
+        required: true,
+        content: { 'application/json': { schema: createPayoutSchema } },
+      },
+      responses: {
+        201: {
+          description: 'Liquidacao criada',
+          content: { 'application/json': { schema: payoutSchema } },
+        },
+        400: errorResponses[400],
+        404: errorResponses[404],
+        409: errorResponses[409],
+        422: errorResponses[422],
+        429: errorResponses[429],
+        500: errorResponses[500],
+        502: errorResponses[502],
+      },
+    },
+  },
+
+  '/v1/churches/{churchId}/payouts/{payoutId}': {
+    get: {
+      summary: 'Estado de uma liquidacao',
+      description:
+        'Reconcilia contra a gateway quando ainda esta pendente. Payouts presos ha mais de 5 minutos disparam a reconciliacao do lado do NetShop.',
+      tags: TAGS,
+      requestParams: { path: payoutParamSchema },
+      responses: {
+        200: {
+          description: 'Liquidacao',
+          content: { 'application/json': { schema: payoutSchema } },
+        },
+        404: errorResponses[404],
+        500: errorResponses[500],
+        502: errorResponses[502],
+      },
+    },
+  },
+
+  // ---------------------------------------------------------------- gateway
+
+  '/v1/webhooks/netshop': {
+    post: {
+      summary: 'Webhook do NetShop',
+      description: [
+        'Chamado pela gateway. Nao e para ser chamado por aplicacoes.',
+        '',
+        'Autenticado pelo header `X-NetShop-Signature` (HMAC-SHA256 sobre o corpo',
+        'cru, com o `NETSHOP_WEBHOOK_SECRET`). Assinatura invalida -> 401.',
+        '',
+        'Eventos tratados: `charge.paid`, `charge.failed`, `charge.pending`,',
+        '`payout.completed`, `payout.failed`. Os restantes sao aceites e',
+        'ignorados com 200, para o NetShop nao repetir durante 72 horas.',
+      ].join('\n'),
+      tags: TAGS,
+      requestBody: {
+        required: true,
+        content: { 'application/json': { schema: z.object({}).loose() } },
+      },
+      responses: {
+        200: {
+          description: 'Evento recebido',
+          content: {
+            'application/json': {
+              schema: z.object({
+                received: z.boolean(),
+                handled: z.boolean().optional(),
+                event: z.string().nullable().optional(),
+              }),
+            },
+          },
+        },
+        401: errorResponses[401],
+        400: errorResponses[400],
+      },
+    },
+  },
+
+  '/v1/integrations/netshop/health': {
+    get: {
+      summary: 'Estado da ligacao ao NetShop',
+      description: [
+        'Confirma credenciais e Base URL antes de abrir os pagamentos ao publico.',
+        '',
+        '`canonicalHost: false` significa que a `NETSHOP_BASE_URL` configurada',
+        'neste backend esta errada -- a unica correcta e',
+        '`https://www.netshop.co.mz/api/v1`.',
+      ].join('\n'),
+      tags: TAGS,
+      responses: {
+        200: {
+          description: 'Estado da gateway',
+          content: { 'application/json': { schema: gatewayHealthSchema } },
+        },
         500: errorResponses[500],
       },
     },

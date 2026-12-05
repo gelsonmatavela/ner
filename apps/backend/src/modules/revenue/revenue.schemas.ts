@@ -223,6 +223,119 @@ export const listOrdersQuerySchema = paginationQuerySchema.extend({
   status: z.enum(['PENDING', 'CONFIRMED', 'CANCELLED', 'REFUNDED']).optional(),
 });
 
+// ------------------------------------------------------------------- checkout
+
+/** Os metodos que passam pela gateway. BANK_TRANSFER e CASH sao manuais. */
+export const GATEWAY_METHODS = ['MPESA', 'EMOLA', 'MKESH', 'CARD'] as const;
+
+export const startCheckoutSchema = z
+  .object({
+    method: z.enum(GATEWAY_METHODS).meta({
+      description: 'Carteira movel ou cartao. O cartao devolve um checkoutUrl.',
+    }),
+    /**
+     * Quem paga. Obrigatorio nas carteiras moveis; ignorado no cartao, onde o
+     * numero nunca passa por nos. Se vier vazio usa-se o telefone da encomenda.
+     */
+    payerPhone: phoneSchema.optional(),
+    customerEmail: z.email().optional(),
+    /** Para onde devolver o comprador depois da pagina de cartao. */
+    returnUrl: z.url().optional(),
+  })
+  .meta({ id: 'StartCheckoutInput' });
+
+export const checkoutSchema = z
+  .object({
+    paymentId: idSchema,
+    orderId: idSchema,
+    orderReference: z.string(),
+    /** Estado na gateway: paid | pending | failed. */
+    status: z.enum(['paid', 'pending', 'failed']),
+    method: z.enum(GATEWAY_METHODS),
+    amountCents: z.number().int(),
+    /** Pagina segura do NetShop (so em cartao). */
+    checkoutUrl: z.string().nullable(),
+    /** true quando a razao ja foi creditada nesta chamada ou antes. */
+    settled: z.boolean(),
+    /** Frase pronta a mostrar a quem esta a pagar. */
+    message: z.string(),
+    failureReason: z.string().nullable(),
+  })
+  .meta({ id: 'Checkout', description: 'Resultado de iniciar um pagamento na gateway.' });
+
+export const paymentStateSchema = z
+  .object({
+    paymentId: idSchema,
+    orderId: idSchema,
+    orderStatus: z.enum(['PENDING', 'CONFIRMED', 'CANCELLED', 'REFUNDED']),
+    status: z.enum(['PENDING', 'PAID', 'FAILED', 'CANCELLED', 'REFUNDED']),
+    amountCents: z.number().int(),
+    providerRef: z.string().nullable(),
+    paidAt: z.iso.datetime().nullable(),
+    failureReason: z.string().nullable(),
+    message: z.string(),
+  })
+  .meta({ id: 'PaymentState', description: 'Estado actual de um pagamento, reconciliado.' });
+
+// ------------------------------------------------------------------- payouts
+
+export const PAYOUT_METHODS_DTO = ['MPESA', 'EMOLA'] as const;
+
+export const payoutSchema = z
+  .object({
+    id: idSchema,
+    reference: z.string(),
+    beneficiaryId: idSchema,
+    beneficiaryName: z.string(),
+    status: z.enum(['PENDING', 'PAID', 'FAILED']),
+    amountCents: z.number().int(),
+    method: z.enum(PAYMENT_METHODS),
+    destination: z.string().nullable(),
+    note: z.string().nullable(),
+    paidAt: z.iso.datetime().nullable(),
+    failureReason: z.string().nullable(),
+    createdAt: z.iso.datetime(),
+  })
+  .meta({ id: 'Payout', description: 'Liquidacao do saldo de um beneficiario.' });
+
+export const payoutListSchema = paginatedSchema(payoutSchema, 'PayoutList');
+
+export const createPayoutSchema = z
+  .object({
+    beneficiaryId: idSchema,
+    /**
+     * Quanto liquidar. Nunca pode passar o saldo: o servico soma a razao antes
+     * de enviar, e recusa se nao houver. Omitido, liquida o saldo todo.
+     */
+    amountCents: centsSchema.refine((value) => value > 0, 'O valor tem de ser maior que zero.')
+      .optional(),
+    method: z.enum(PAYOUT_METHODS_DTO).default('MPESA'),
+    /** Numero de destino. Por defeito usa o do beneficiario. */
+    destination: phoneSchema.optional(),
+    note: z.string().trim().max(240).optional(),
+  })
+  .meta({ id: 'CreatePayoutInput' });
+
+export const listPayoutsQuerySchema = paginationQuerySchema.extend({
+  beneficiaryId: idSchema.optional(),
+  status: z.enum(['PENDING', 'PAID', 'FAILED']).optional(),
+});
+
+export const payoutParamSchema = z.object({ churchId: idSchema, payoutId: idSchema });
+
+// ---------------------------------------------------------------- gateway
+
+export const gatewayHealthSchema = z
+  .object({
+    configured: z.boolean(),
+    reachable: z.boolean(),
+    /** false = a Base URL configurada no backend esta errada. */
+    canonicalHost: z.boolean().nullable(),
+    baseUrl: z.string(),
+    message: z.string(),
+  })
+  .meta({ id: 'GatewayHealth', description: 'Estado da ligacao ao NetShop.' });
+
 // ------------------------------------------------------------------ relatorio
 
 export const revenueSummarySchema = z
@@ -259,3 +372,10 @@ export type ConfirmPaymentInput = z.infer<typeof confirmPaymentSchema>;
 export type ListOrdersQuery = z.infer<typeof listOrdersQuerySchema>;
 export type OrderDto = z.infer<typeof orderSchema>;
 export type CatalogItemDto = z.infer<typeof catalogItemSchema>;
+export type StartCheckoutInput = z.infer<typeof startCheckoutSchema>;
+export type CheckoutDto = z.infer<typeof checkoutSchema>;
+export type PaymentStateDto = z.infer<typeof paymentStateSchema>;
+export type CreatePayoutInput = z.infer<typeof createPayoutSchema>;
+export type PayoutDto = z.infer<typeof payoutSchema>;
+export type ListPayoutsQuery = z.infer<typeof listPayoutsQuerySchema>;
+export type GatewayHealthDto = z.infer<typeof gatewayHealthSchema>;

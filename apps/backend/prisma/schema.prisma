@@ -466,12 +466,25 @@ model Payment {
 
   payerPhone String?
 
-  /// Identificador do lado do provedor (M-Pesa, e-Mola) ou do comprovativo
-  /// manual. E UNICO por igreja: e o que impede o mesmo pagamento de ser
-  /// confirmado duas vezes quando o webhook repete.
+  /// Identificador do lado do provedor (o transactionID do M-Pesa, por
+  /// exemplo) ou o numero do comprovativo manual. E UNICO por igreja: e o que
+  /// impede o mesmo pagamento de ser confirmado duas vezes.
   providerRef     String?
   /// Resposta crua do provedor, para auditoria.
   providerPayload Json?
+
+  /// Gateway que processou o pagamento: "netshop" ou null (confirmacao manual).
+  provider         String?
+  /// Id da cobranca na gateway (ex.: ch_01HZ...). Guardado a parte de
+  /// providerRef porque existe mal a cobranca e criada, muito antes de haver
+  /// transaccao confirmada -- e e por ele que o webhook nos encontra.
+  providerChargeId String?
+  /// Pagina segura do NetShop, nos pagamentos com cartao.
+  checkoutUrl      String?
+  /// Tentativas de cobranca. Entra na chave de idempotencia: cada nova
+  /// tentativa gera chave nova, senao quem erra o PIN fica preso a resposta
+  /// falhada da primeira vez.
+  attemptCount     Int     @default(0)
 
   paidAt        DateTime?
   failureReason String?
@@ -486,6 +499,7 @@ model Payment {
   @@unique([churchId, providerRef])
   @@index([churchId, status])
   @@index([churchId, method])
+  @@index([providerChargeId])
   @@map("payments")
 }
 
@@ -507,8 +521,10 @@ model LedgerEntry {
   /// pagamento confirmado duas vezes nao credita duas vezes.
   orderItemSplitId String? @unique
 
-  /// Debito que faz parte de uma liquidacao.
-  payoutId String?
+  /// Debito de uma liquidacao. UNICO pela mesma razao que o credito acima: um
+  /// payout gera exactamente um debito, e e a base de dados -- nao a memoria do
+  /// codigo -- que impede o callback repetido de debitar duas vezes.
+  payoutId String? @unique
 
   church         Church          @relation(fields: [churchId], references: [id], onDelete: Cascade)
   beneficiary    Beneficiary     @relation(fields: [beneficiaryId], references: [id], onDelete: Restrict)
@@ -519,7 +535,6 @@ model LedgerEntry {
 
   @@index([churchId, beneficiaryId, occurredAt])
   @@index([churchId, source])
-  @@index([payoutId])
   @@map("ledger_entries")
 }
 
@@ -532,9 +547,21 @@ model Payout {
 
   amountCents Int
   method      PaymentMethod
+  /// Numero legivel desta liquidacao (PAY-2026-7KQ3F1), para dar ao
+  /// beneficiario. A gateway recebe o `id` como referencia, que e global.
   reference   String
+  /// MSISDN de quem recebe, congelado no momento do pagamento -- se o
+  /// beneficiario mudar de numero amanha, o historico continua a dizer para
+  /// onde o dinheiro foi.
   destination String?
   note        String?
+
+  /// Gateway usada: "netshop" ou null (entrega em mao, registada pelo tesoureiro).
+  provider         String?
+  /// Id do payout na gateway (ex.: po_NB01HZ...).
+  providerPayoutId String?
+  providerPayload  Json?
+  attemptCount     Int     @default(0)
 
   paidAt        DateTime?
   failureReason String?
@@ -548,5 +575,6 @@ model Payout {
 
   @@unique([churchId, reference])
   @@index([churchId, beneficiaryId, status])
+  @@index([providerPayoutId])
   @@map("payouts")
 }
