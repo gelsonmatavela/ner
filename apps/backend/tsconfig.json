@@ -1,0 +1,15 @@
+{
+  "extends": "@igreja/config/tsconfig/node.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "types": ["node"],
+    // O backend e uma aplicacao, nao uma biblioteca: nao publicamos tipos.
+    // (Com declaracoes ligadas, o TS exigiria anotacoes explicitas em todos
+    // os handlers por causa dos node_modules isolados do pnpm.)
+    "declaration": false,
+    "declarationMap": false
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
+}

@@ -1,0 +1,151 @@
+// Igreja Sustentavel -- esquema de dados
+//
+// Regras que valem para todo o esquema (guia do backend, fase 0-1):
+//  * Multi-tenant: tudo o que pertence a uma igreja tem churchId e indice por
+//    churchId. Nenhuma query de modulo pode correr sem filtrar por igreja.
+//  * Dinheiro: nunca Float. Usar Int (centavos) ou Decimal(14, 2). Os modelos
+//    financeiros chegam na fase 3.
+//  * Soft delete: deletedAt em tudo o que tem valor historico ou financeiro.
+//  * Auditoria: createdAt/updatedAt em todos os modelos.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum Role {
+  SUPER_ADMIN // gere a plataforma inteira
+  CHURCH_ADMIN // administra uma igreja
+  TREASURER // financas e doacoes
+  PASTOR
+  LEADER // lider de ministerio/grupo
+  MEMBER // crente
+}
+
+enum ChurchStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+
+enum UserStatus {
+  ACTIVE
+  BLOCKED
+}
+
+enum MembershipStatus {
+  PENDING
+  ACTIVE
+  INACTIVE
+}
+
+// ---------------------------------------------------------------------------
+// Tenant
+// ---------------------------------------------------------------------------
+
+model Church {
+  id        String       @id @default(cuid())
+  /// Usado nos URLs publicos da Platform: /[igreja]
+  slug      String       @unique
+  name      String
+  legalName String?
+  status    ChurchStatus @default(PENDING)
+
+  email   String?
+  phone   String?
+  address String?
+  city    String?
+  province String?
+
+  // Tema por tenant (a Platform le isto para aplicar as CSS variables).
+  logoUrl      String?
+  primaryColor String  @default("#2f7df0")
+
+  locale   String @default("pt-MZ")
+  currency String @default("MZN")
+  timezone String @default("Africa/Maputo")
+
+  /// Definicoes livres por igreja (transparencia publica, metodos de
+  /// pagamento activos, etc.). Chaves documentadas no modulo que as usa.
+  settings Json?
+
+  memberships Membership[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([status])
+  @@index([deletedAt])
+  @@map("churches")
+}
+
+// ---------------------------------------------------------------------------
+// Identidade
+// ---------------------------------------------------------------------------
+
+/// Uma pessoa. A mesma pessoa pode pertencer a varias igrejas (ver Membership).
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  /// Formato E.164: +258841234567
+  phone        String?    @unique
+  passwordHash String
+  name         String
+  avatarUrl    String?
+  status       UserStatus @default(ACTIVE)
+
+  /// Acesso a area de super admin. Independente das Memberships.
+  isSuperAdmin Boolean @default(false)
+
+  emailVerifiedAt DateTime?
+  phoneVerifiedAt DateTime?
+  lastLoginAt     DateTime?
+
+  memberships Membership[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([status])
+  @@index([deletedAt])
+  @@map("users")
+}
+
+/// Liga uma pessoa a uma igreja com um papel. E aqui que vive o RBAC.
+model Membership {
+  id       String @id @default(cuid())
+  churchId String
+  userId   String
+
+  role   Role             @default(MEMBER)
+  status MembershipStatus @default(ACTIVE)
+
+  /// Numero de membro interno da igreja (opcional, definido pela igreja).
+  memberNumber String?
+  joinedAt     DateTime  @default(now())
+  leftAt       DateTime?
+
+  church Church @relation(fields: [churchId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@unique([churchId, userId])
+  @@unique([churchId, memberNumber])
+  @@index([churchId, status])
+  @@index([churchId, role])
+  @@index([userId])
+  @@map("memberships")
+}

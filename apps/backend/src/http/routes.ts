@@ -1,0 +1,21 @@
+/**
+ * Mapa de rotas da API.
+ *
+ * /health*        fora da versao (infra-estrutura)
+ * /v1/*           API versionada consumida por admin, platform e mobile
+ *
+ * Cada modulo novo exporta um router e um fragmento de OpenAPI e e registado
+ * aqui e em src/docs/openapi.ts.
+ */
+import { Router } from 'express';
+import { churchesRouter } from '../modules/churches/churches.routes.js';
+import { healthRouter } from '../modules/health/health.routes.js';
+
+export const apiRouter: Router = Router();
+
+apiRouter.use(healthRouter);
+
+const v1 = Router();
+v1.use(churchesRouter);
+
+apiRouter.use('/v1', v1);
