@@ -1,0 +1,30 @@
+{
+  "name": "igreja-sustentavel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plataforma SaaS multi-igreja para gerar renda e gerir recursos",
+  "license": "MIT",
+  "packageManager": "pnpm@12.5.1",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter backend dev",
+    "dev:web": "pnpm --filter platform dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md,yaml,yml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,json,md,yaml,yml}\"",
+    "gen:api": "pnpm --filter backend openapi:export && pnpm --filter @igreja/api-client gen:api",
+    "db:migrate": "pnpm --filter backend prisma:migrate",
+    "db:studio": "pnpm --filter backend prisma:studio",
+    "docker:up": "docker compose -f docker/docker-compose.yml up -d",
+    "docker:down": "docker compose -f docker/docker-compose.yml down"
+  },
+  "devDependencies": {
+    "prettier": "3.10.2",
+    "typescript": "5.9.3"
+  }
+}

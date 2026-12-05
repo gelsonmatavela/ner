@@ -1,0 +1,8 @@
+node_modules
+dist
+build
+.next
+coverage
+pnpm-lock.yaml
+apps/backend/openapi.json
+packages/api-client/src/generated

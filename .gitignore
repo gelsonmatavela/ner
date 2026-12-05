@@ -1,0 +1,43 @@
+# dependencias
+node_modules/
+.pnpm-store/
+
+# build
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+
+# ambiente -- os ficheiros .example sao modelos e vao para o repositorio
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# testes e cobertura
+coverage/
+.vitest/
+
+# prisma (cliente gerado -- correr `pnpm --filter backend prisma:generate`)
+apps/backend/src/generated/
+apps/backend/openapi.json
+packages/api-client/src/generated/
+apps/backend/prisma/*.db
+apps/backend/prisma/*.db-journal
+
+# expo / react native
+.expo/
+.expo-shared/
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# sistema operativo e editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

@@ -1,0 +1,20 @@
+packages:
+  - 'apps/backend'
+  - 'apps/frontend/*'
+  - 'apps/mobile'
+  - 'packages/*'
+# Scripts de instalacao permitidos (pnpm 12 exige lista explicita).
+allowBuilds:
+  '@parcel/watcher': true # watcher usado pelo next-intl/tailwind
+  '@prisma/engines': true # descarrega os query engines do Prisma
+  '@scarf/scarf': false # telemetria -- desligada
+  '@swc/core': true # compilador usado pelo Next
+  esbuild: true # binario usado pelo tsx/vitest
+  prisma: true # prisma generate no postinstall
+  sharp: true # optimizacao de imagens do Next
+  unrs-resolver: true # resolucao de modulos do eslint-config-next
+minimumReleaseAgeExclude:
+  - framer-motion@15.0.1
+  - motion-dom@15.0.1
+  - motion-utils@15.0.0
+  - motion@15.0.1

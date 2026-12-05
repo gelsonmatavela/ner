@@ -1,0 +1,75 @@
+# Ambiente de desenvolvimento.
+#
+#   docker compose -f docker/docker-compose.yml up -d postgres redis
+#   pnpm --filter backend prisma:migrate
+#   pnpm --filter backend dev
+#
+# Para correr tambem a API em contentor:
+#   docker compose -f docker/docker-compose.yml --profile api up -d --build
+
+name: igreja-sustentavel
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: igreja
+      POSTGRES_PASSWORD: igreja
+      POSTGRES_DB: igreja
+    # Portas do host propositadamente fora das normais, para conviverem com
+    # outros projectos a correr na mesma maquina.
+    ports:
+      - '5440:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U igreja -d igreja']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      - '6390:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    profiles: ['api']
+    build:
+      context: ..
+      dockerfile: apps/backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3333
+      DATABASE_URL: postgresql://igreja:igreja@postgres:5432/igreja?schema=public
+      REDIS_URL: redis://redis:6379
+      API_URL: http://localhost:3333
+      WEB_URL: http://localhost:3000
+      CORS_ORIGINS: http://localhost:3000,http://localhost:3001
+      # Segredos so para desenvolvimento local. Em producao usa-se o
+      # docker-compose.prod.yml, que os exige vindos do ambiente.
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev-access-secret-com-32-caracteres-ou-mais}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev-refresh-secret-com-32-caracteres-ou-mais}
+      LOG_LEVEL: info
+    ports:
+      - '3333:3333'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  redis-data:
