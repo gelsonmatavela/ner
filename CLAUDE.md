@@ -12,7 +12,7 @@ custaram tempo.
 ```
 apps/backend/            Express 5 + Prisma 7 + Zod 4 + OpenAPI
 apps/frontend/platform/  Next 16 (App Router) -- website publico + area do crente
-apps/frontend/admin/     por criar
+apps/frontend/admin/     Next 16 (App Router) -- painel de gestao (so pt)
 apps/mobile/             por criar
 packages/shared/         dinheiro (MZN), telefones +258, datas, codigos de erro
 packages/api-client/     cliente tipado gerado do OpenAPI
@@ -25,6 +25,7 @@ packages/config/         tsconfig, ESLint e tokens de design partilhados
 pnpm docker:up                      # postgres (5440) e redis (6390)
 pnpm dev                            # backend  -> :3333  (docs em /docs)
 pnpm dev:web                        # platform -> :3010
+pnpm dev:admin                      # admin    -> :3020
 
 pnpm typecheck && pnpm lint         # em todo o monorepo
 pnpm --filter backend test          # vitest
@@ -173,9 +174,31 @@ doar, terapia) em pt/en, mais entrar, criar conta, area da conta, detalhe de
 cada artigo do catalogo e ecra de pagamento. Catalogo vindo da base de dados,
 com stock e lugares reais.
 
+**Admin** -- painel em `:3020`, so pt, sobre as rotas que o backend ja expoe:
+resumo (receita por fonte e por beneficiario, encomendas recentes, estado da
+gateway), encomendas com filtros e confirmacao manual, catalogo, beneficiarios
+com saldos, liquidacoes e a seccao de terapia. Papel minimo para entrar:
+`TREASURER`; a terapia exige `CHURCH_ADMIN`.
+
+Tres coisas a saber antes de lhe mexer (o resto esta em
+`apps/frontend/admin/README.md`):
+
+- **`cacheComponents` esta DESLIGADO** aqui, ao contrario da Platform. Nenhuma
+  rota do painel pode ser pre-renderizada, por isso a armadilha nº 2 nao se
+  aplica -- mas tambem nao se ganha nada em liga-lo.
+- **Os cookies tem nomes proprios** (`ner_admin_sessao`). Em desenvolvimento a
+  Platform (3010) e o painel (3020) partilham `localhost`, e os cookies nao se
+  isolam por porta: com nomes iguais, entrar num lado fechava a sessao do outro.
+- **Icones nao atravessam a fronteira servidor/cliente.** O layout filtra o
+  menu pelo papel e passa so os `href`; e o componente de cliente que vai
+  buscar o icone a `config/navigation.ts`. Passar os itens inteiros devolve 500.
+
 **A seguir**
 
-1. Terapia: aprovar voluntarios pelo admin (hoje so por API), e os eventos de
-   webhook por tratar.
-2. `apps/frontend/admin` (seccao 5 do guia de arquitectura).
+1. Backend: `?status=` na listagem de psicologos (sem isso o painel nao tem fila
+   de aprovacao, so aprovacao por id), pesquisa de utilizadores e
+   `PATCH /churches/:id` (Configuracoes e so de leitura). Faltam ainda os
+   eventos de webhook por tratar.
+2. Admin: membros, eventos e conteudo -- quando existirem no backend. E ai que
+   o `MIN_ROLE` desce de `TREASURER` e a guarda passa a ser por seccao.
 3. `apps/mobile` (seccao 7).

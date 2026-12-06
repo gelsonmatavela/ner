@@ -348,7 +348,7 @@ async function main() {
   });
 
   // --- contas de teste ------------------------------------------------------
-  // A mesma palavra-passe nas tres, de proposito: so servem em
+  // A mesma palavra-passe em todas, de proposito: so servem em
   // desenvolvimento, e e uma coisa a menos para lembrar.
   const senha = await hashPassword(SENHA_DEMO);
 
@@ -471,7 +471,7 @@ async function main() {
     });
   }
 
-  // --- psicologos voluntarios -----------------------------------------------
+  // --- psicologos ------------------------------------------------------------
   // Voluntarios da igreja que atendem quem procura ajuda pelo site. Ficam
   // ACTIVE no seed para a pagina publica ter o que mostrar; na vida real
   // nascem PENDING e a administracao aprova.
@@ -576,11 +576,15 @@ async function main() {
       `Igreja:        ${church.name} (/${church.slug})`,
       `Beneficiarios: ${igreja.name}, ${coro.name}`,
       `Catalogo:      ${todos.length} artigos`,
-      `Psicologos:    ${PSICOLOGOS.length} voluntarios`,
+      `Psicologos:    ${PSICOLOGOS.length} registados`,
       `               ${PRODUTOS.length} loja · ${DIGITAIS.length} digital · ${EVENTOS.length} eventos · ${CURSOS.length} cursos`,
       '',
-      'Contas de teste (palavra-passe igual nas tres):',
+      'Contas de teste (a mesma palavra-passe em todas):',
       ...contas.map((c) => `  ${c.email.padEnd(24)} ${c.role}`),
+      ...PSICOLOGOS.map(
+        (p) =>
+          `  ${p.email.padEnd(24)} THERAPIST (${p.priceCents === 0 ? 'voluntario' : `${p.priceCents / 100} MT`})`,
+      ),
       `  palavra-passe: ${SENHA_DEMO}`,
       '',
     ].join('\n'),
