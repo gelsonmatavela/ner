@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Painel do simulador</title>
+    <link rel="icon" href="/simulador/icon-192.png" />
+    <link rel="manifest" href="/simulador/manifest.webmanifest" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
+    />
+    <style>
+      :root {
+        --bg: #f6f5f2; --card: #fff; --ink: #1b2440; --muted: #5b6478; --line: #e4e2dc;
+        --navy: #1f3a68; --ok: #2f7a4f; --wait: #9a6a12;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 'DM Sans', system-ui, sans-serif; }
+      main { max-width: 1080px; margin: 0 auto; padding: 28px 16px 48px; }
+      header { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; margin-bottom: 20px; }
+      .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; color: var(--navy); text-transform: uppercase; }
+      h1 { margin: 2px 0 0; font: 700 28px/1.2 Georgia, 'Times New Roman', serif; }
+      .actions { margin-left: auto; display: flex; gap: 14px; align-items: center; }
+      .actions a, .link { color: var(--navy); font-weight: 600; text-decoration: none; background: none; border: 0; cursor: pointer; font: inherit; padding: 0; }
+      .stamp { color: var(--muted); font-size: 12px; width: 100%; }
+      .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+      .kpi, section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+      .kpi { padding: 14px 16px; }
+      .kpi span { display: block; color: var(--muted); font-size: 12px; }
+      .kpi b { font-size: 21px; font-variant-numeric: tabular-nums; }
+      .kpi.main b { color: var(--navy); font-size: 24px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 16px; }
+      section { padding: 16px; min-width: 0; }
+      h2 { margin: 0 0 10px; font-size: 15px; }
+      .scroll { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      tr:last-child td { border-bottom: 0; }
+      th { color: var(--muted); font-weight: 600; font-size: 12px; }
+      td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #eef1f7; color: var(--navy); white-space: nowrap; }
+      .tag.ok { background: #e3f2e8; color: var(--ok); }
+      .tag.wait { background: #fbf0dc; color: var(--wait); }
+      .muted { color: var(--muted); }
+      .split { color: var(--muted); font-size: 12px; }
+      .empty { color: var(--muted); padding: 8px 0; }
+      .err { background: #fde8e6; color: #8c1d14; border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; }
+      .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+      .bar input { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; width: 150px; }
+      .call { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--navy); background: #fff; color: var(--navy); font: 600 12px 'DM Sans', sans-serif; cursor: pointer; }
+      .call:hover { background: var(--navy); color: #fff; }
+      .note { font-size: 12px; color: var(--muted); min-height: 18px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <div class="eyebrow">Igreja Sustentável · *0001#</div>
+          <h1>Painel do simulador</h1>
+        </div>
+        <div class="actions">
+          <a href="/simulador">Telemóvel</a>
+          <button class="link" id="install" hidden>Instalar no telemóvel</button>
+          <button class="link" id="sair">Sair</button>
+        </div>
+        <span class="stamp" id="stamp"></span>
+      </header>
+
+      <div id="err" class="err" hidden></div>
+      <div class="kpis" id="kpis"></div>
+
+      <section style="margin-bottom: 16px">
+        <h2>Pagamentos feitos no simulador</h2>
+        <div class="scroll"><table id="pagamentos"></table></div>
+      </section>
+
+      <div class="grid">
+        <section>
+          <h2>Para quem foi o dinheiro</h2>
+          <div class="scroll"><table id="paraQuem"></table></div>
+        </section>
+        <section>
+          <h2>Trabalhos</h2>
+          <div class="scroll"><table id="trabalhos"></table></div>
+        </section>
+      </div>
+
+      <section>
+        <h2>Chamadas de voz</h2>
+        <div class="bar">
+          <input id="para" inputmode="numeric" placeholder="Número (vazio = todos)" />
+          <span class="note" id="nota"></span>
+        </div>
+        <div class="scroll"><table id="chamadas"></table></div>
+        <h2 style="margin-top: 16px">Presenças confirmadas</h2>
+        <div class="scroll"><table id="confirmacoes"></table></div>
+      </section>
+    </main>
+
+    <script>
+      (() => {
+        const TIPO = { DONATION: 'Dízimo / oferta', PRODUCT: 'Artigo', DIGITAL: 'Música', EVENT_TICKET: 'Encontro', SERVICE: 'Trabalho' };
+        const MEIO = { MPESA: 'M-Pesa', EMOLA: 'e-Mola', MKESH: 'mKesh' };
+        const ESTADO = { ABERTO: ['À espera', 'wait'], ACEITE: ['Aceite', ''], PAGO: ['Pago', 'ok'] };
+
+        const $ = (id) => document.getElementById(id);
+        const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+        const mt = (c) => (c / 100).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MT';
+        const quando = (iso) =>
+          new Intl.DateTimeFormat('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Maputo' }).format(new Date(iso));
+        const table = (head, rows, empty) =>
+          rows.length ? `<thead><tr>${head}</tr></thead><tbody>${rows.join('')}</tbody>` : `<tbody><tr><td class="empty">${empty}</td></tr></tbody>`;
+
+        async function load() {
+          try {
+            const res = await fetch('/api/simulador/painel', { cache: 'no-store' });
+            if (res.status === 401) return location.replace('/simulador/entrar');
+            const d = await res.json();
+            if (!res.ok) throw new Error(d.error || 'Erro');
+            $('err').hidden = true;
+            draw(d);
+          } catch (e) {
+            $('err').hidden = false;
+            $('err').textContent = 'Não foi possível ler a API principal: ' + e.message;
+          }
+          $('stamp').textContent = 'Actualizado às ' + quando(new Date().toISOString()).split(' ').pop() + ' · a cada 5 s';
+        }
+
+        function draw(d) {
+          $('kpis').innerHTML = [
+            ['Recebido', mt(d.totalCents), 'main'],
+            ['Pagamentos', d.pagamentos.length],
+            ['M-Pesa', mt(d.porMeio.MPESA || 0)],
+            ['e-Mola', mt(d.porMeio.EMOLA || 0)],
+            ['mKesh', mt(d.porMeio.MKESH || 0)],
+          ]
+            .map(([k, v, cls]) => `<div class="kpi ${cls || ''}"><span>${k}</span><b>${v}</b></div>`)
+            .join('');
+
+          $('pagamentos').innerHTML = table(
+            '<th>Quando</th><th>Carteira</th><th>Quem pagou</th><th>O quê</th><th>Divisão</th><th class="n">Valor</th>',
+            d.pagamentos.map((p) => {
+              const div = p.divisao.length > 1
+                ? p.divisao.map((s) => `${esc(s.beneficiaryName)} ${s.basisPoints / 100}%: ${mt(s.amountCents)}`).join('<br>')
+                : 'Igreja 100%';
+              return `<tr>
+                <td class="muted">${quando(p.quando)}</td>
+                <td><span class="tag">${MEIO[p.meio] || '—'}</span></td>
+                <td>${p.quem ? esc(p.quem) : '<span class="muted">Anónimo</span>'}</td>
+                <td>${esc(p.oque)}<br><span class="muted">${TIPO[p.tipo] || p.tipo} · ${esc(p.referencia)}</span></td>
+                <td class="split">${div}</td>
+                <td class="n">${mt(p.valorCents)}</td>
+              </tr>`;
+            }),
+            'Ainda sem pagamentos. Marque *0001# no telemóvel.',
+          );
+
+          $('paraQuem').innerHTML = table(
+            '<th>Beneficiário</th><th class="n">Recebeu</th>',
+            d.paraQuem.map((b) => `<tr><td>${esc(b.nome)}</td><td class="n">${mt(b.cents)}</td></tr>`),
+            'Ainda sem pagamentos.',
+          );
+
+          $('trabalhos').innerHTML = table(
+            `<th>Trabalho</th><th>Cliente</th><th>Irmão</th><th>Estado</th><th class="n">Preço</th>`,
+            d.trabalhos.map((t) => {
+              const [label, cls] = ESTADO[t.estado];
+              return `<tr><td>${t.codigo} ${esc(t.tipo)}</td><td class="muted">${t.cliente}</td><td class="muted">${t.irmao || '—'}</td><td><span class="tag ${cls}">${label}</span></td><td class="n">${mt(t.precoCents)}</td></tr>`;
+            }),
+            `Ainda sem pedidos. O irmão recebe ${d.pctIrmao}%.`,
+          );
+
+          if (!$('chamadas').dataset.ready) {
+            $('chamadas').innerHTML = table(
+              '<th>Ocasião</th><th>Toca às</th><th></th>',
+              d.chamadas.map((c) => `<tr><td>${esc(c.titulo)}</td><td class="muted">${c.hora || 'A pedido'}</td><td class="n"><button class="call" data-id="${c.id}">Ligar agora</button></td></tr>`),
+              '',
+            );
+            $('chamadas').dataset.ready = '1';
+          }
+          $('nota').textContent = d.online.length
+            ? `Telemóveis abertos: ${d.online.join(', ')}`
+            : 'Nenhum telemóvel aberto agora.';
+
+          $('confirmacoes').innerHTML = table(
+            '<th>Quando</th><th>Ocasião</th><th>Telefone</th>',
+            d.confirmacoes.map((c) => `<tr><td class="muted">${quando(c.em)}</td><td>${esc(c.titulo)}</td><td>${c.telefone}</td></tr>`),
+            'Ainda sem confirmações.',
+          );
+        }
+
+        $('chamadas').addEventListener('click', async (e) => {
+          const btn = e.target.closest('.call');
+          if (!btn) return;
+          const res = await fetch('/api/simulador/chamadas/ligar', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ chamadaId: btn.dataset.id, para: $('para').value }),
+          });
+          if (res.status === 401) return location.replace('/simulador/entrar');
+          const r = await res.json();
+          $('nota').textContent = r.ok
+            ? r.alvos.length ? `A ligar para ${r.alvos.join(', ')}…` : 'A chamada fica à espera 2 minutos: abra o telemóvel.'
+            : r.error;
+        });
+
+        $('sair').addEventListener('click', async () => {
+          await fetch('/api/simulador/sair', { method: 'POST' });
+          location.replace('/simulador/entrar');
+        });
+
+        load();
+        setInterval(load, 5000);
+      })();
+    </script>
+    <script src="/simulador/instalar.js"></script>
+  </body>
+</html>
