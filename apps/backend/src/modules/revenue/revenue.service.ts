@@ -28,6 +28,7 @@ import { revenueRepository } from './revenue.repository.js';
 import type {
   Availability,
   CatalogItemDto,
+  OrderSummaryDto,
   ConfirmPaymentInput,
   CreateBeneficiaryInput,
   CreateCatalogItemInput,
@@ -556,6 +557,40 @@ export async function getOrder(
   }
 
   return toOrderDto(order);
+}
+
+/**
+ * Resumo publico de uma encomenda, pelo id.
+ *
+ * Sem controlo de acesso, de proposito: e o unico caminho que uma doacao
+ * ANONIMA tem para acompanhar o proprio pagamento. Em troca, nao devolve nada
+ * que identifique quem contribuiu -- nem nome, nem telefone, nem nota.
+ */
+export async function getOrderSummary(churchId: string, orderId: string): Promise<OrderSummaryDto> {
+  const order = await revenueRepository.findOrderById(churchId, orderId);
+  if (!order) throw notFound('Encomenda', 'Encomenda nao encontrada.');
+
+  return {
+    id: order.id,
+    reference: order.reference,
+    source: order.source,
+    status: order.status,
+    totalCents: order.totalCents,
+    currency: order.currency,
+    createdAt: order.createdAt.toISOString(),
+    items: order.items.map((item) => ({
+      description: item.description,
+      quantity: item.quantity,
+      totalCents: item.totalCents,
+    })),
+    payment: order.payment
+      ? {
+          status: order.payment.status,
+          amountCents: order.payment.amountCents,
+          paidAt: toIso(order.payment.paidAt),
+        }
+      : null,
+  };
 }
 
 /** O que esta pessoa comprou, doou ou em que se inscreveu. */

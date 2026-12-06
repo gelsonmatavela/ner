@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { CourseCard } from '@/components/cards/course-card';
-import { courses } from '@/config/courses';
 import { PageHero } from '@/components/ui/page-hero';
-import { Stagger, StaggerItem } from '@/components/ui/motion';
+import { GraduationCap } from 'lucide-react';
+import { CatalogGrid, CatalogGridSkeleton } from '@/components/catalog/catalog-grid';
 import { assertLocale } from '@/i18n/resolve-locale';
 
 export async function generateMetadata({
@@ -33,13 +33,10 @@ export default async function CoursesPage({ params }: PageProps<'/[locale]/curso
 
       <section className="bg-surface-container-low py-16 lg:py-24">
         <div className="container-page">
-          <Stagger className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {courses.map((course) => (
-              <StaggerItem key={course.key} className="min-w-0">
-                <CourseCard course={course} />
-              </StaggerItem>
-            ))}
-          </Stagger>
+          {/* Vem da base de dados: lugares e inscricoes reais. */}
+          <Suspense fallback={<CatalogGridSkeleton />}>
+            <CatalogGrid source="COURSE" icon={GraduationCap} emptyLabel={t('empty')} />
+          </Suspense>
         </div>
       </section>
     </>

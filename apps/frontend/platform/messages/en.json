@@ -241,7 +241,8 @@
         "description": "Three days out of the city for couples who need to stop and talk.",
         "longDescription": "Three days in Savane, with morning sessions, free afternoons and evenings for conversation. The price covers lodging, meals and transport. Support is available for couples who cannot afford it — talk to the office."
       }
-    }
+    },
+    "empty": "No gatherings scheduled yet."
   },
   "sermons": {
     "eyebrow": "Content",
@@ -295,7 +296,8 @@
       "pastorSamuel": "Ps. Samuel Mabjaia",
       "pastoraLidia": "Ps. Lidia Chissano",
       "deaconJoao": "Dcn. Joao Tembe"
-    }
+    },
+    "empty": "No content published yet."
   },
   "courses": {
     "eyebrow": "Learn",
@@ -342,7 +344,8 @@
         "title": "Worship school",
         "description": "Music theory, instrument and team life for those serving in worship."
       }
-    }
+    },
+    "empty": "No courses open yet."
   },
   "store": {
     "eyebrow": "Store",
@@ -391,7 +394,8 @@
         "title": "Choir album",
         "description": "Twelve songs recorded live in the main hall."
       }
-    }
+    },
+    "empty": "Nothing in the shop yet."
   },
   "giving": {
     "eyebrow": "Give",
@@ -546,5 +550,161 @@
     "store": "A crowd with hands raised to the sky",
     "giving": "A fist breaking chains, a symbol of freedom",
     "contact": "The church interior seen from the entrance"
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in to your account",
+      "description": "You need an account to buy, enrol in a course or claim a ticket.",
+      "submit": "Sign in",
+      "pending": "Signing in…",
+      "noAccount": "Don't have an account yet?",
+      "createAccount": "Create one"
+    },
+    "register": {
+      "title": "Create an account",
+      "description": "It takes under a minute. You become a member of NER Church straight away.",
+      "submit": "Create account",
+      "pending": "Creating…",
+      "hasAccount": "Already have an account?",
+      "login": "Sign in"
+    },
+    "fields": {
+      "name": "Full name",
+      "email": "Email",
+      "phone": "Mobile number",
+      "phoneHint": "Optional. This is where the M-Pesa payment request is sent.",
+      "password": "Password",
+      "passwordHint": "At least 8 characters. A phrase only you know beats symbols."
+    },
+    "account": {
+      "title": "My account",
+      "description": "What you have bought, given and signed up for.",
+      "greeting": "Hello, {name}",
+      "logout": "Sign out",
+      "noOrders": "Nothing here yet.",
+      "noOrdersHint": "Once you buy something or sign up for a gathering, it shows up here.",
+      "browse": "Visit the shop",
+      "anonymousNote": "Gifts made without signing in don't appear here: they are anonymous and have no owner."
+    },
+    "required": "You need to sign in to continue.",
+    "signedInAs": "Signed in as {name}"
+  },
+  "catalog": {
+    "backToList": "Back",
+    "free": "Free",
+    "buy": "Buy",
+    "register": "Sign up",
+    "reserve": "Reserve a seat",
+    "enrol": "Enrol in this course",
+    "download": "Buy and download",
+    "buying": "Preparing…",
+    "quantity": "Quantity",
+    "notFound": "We couldn't find this item.",
+    "notFoundHint": "It may have been withdrawn, or the address may be wrong.",
+    "loginToBuy": "Sign in to buy",
+    "loginToRegister": "Sign in to sign up",
+    "loginNote": "You need an account to take this item — it's how we know who to give it to.",
+    "stock": {
+      "available": "{count, plural, =1 {1 left} other {# left}}",
+      "low": "Last {count} left",
+      "soldOut": "Sold out",
+      "soldOutHint": "Tell the office if you'd like to know when there are more."
+    },
+    "seats": {
+      "available": "{count, plural, =1 {1 seat left} other {# seats left}} of {total}",
+      "low": "Last {count} seats",
+      "soldOut": "No seats left",
+      "soldOutHint": "The venue is full. Talk to the office to join the waiting list.",
+      "counted": "Seats being paid for already count as taken."
+    },
+    "unlimited": "Available",
+    "when": "When",
+    "where": "Where",
+    "ended": "This gathering has already finished.",
+    "splitNote": "{percent}% of this purchase goes straight to {beneficiary}.",
+    "sections": {
+      "shop": "Shop",
+      "events": "Events",
+      "courses": "Courses",
+      "content": "Content"
+    },
+    "quantityDecrease": "One fewer",
+    "quantityIncrease": "One more"
+  },
+  "checkout": {
+    "title": "Payment",
+    "orderReference": "Order {reference}",
+    "total": "Total to pay",
+    "chooseMethod": "How would you like to pay?",
+    "payerPhone": "Number paying",
+    "payerPhoneHint": "You'll get the request on this number. For example: 84 123 4567.",
+    "pay": "Pay {amount}",
+    "paying": "Sending the request…",
+    "methods": {
+      "mpesa": "M-Pesa",
+      "mpesaHint": "Vodacom — numbers 84 and 85",
+      "emola": "e-Mola",
+      "emolaHint": "Movitel — numbers 86 and 87",
+      "mkesh": "mKesh",
+      "mkeshHint": "Tmcel — numbers 82 and 83",
+      "card": "Visa / Mastercard",
+      "cardHint": "Opens the secure NetShop page"
+    },
+    "waiting": {
+      "title": "Waiting for your confirmation",
+      "description": "Check your phone and enter your PIN to authorise the payment.",
+      "stillWaiting": "Still waiting. This can take up to two minutes.",
+      "checkAgain": "Check now"
+    },
+    "redirecting": "Taking you to the secure payment page…",
+    "openCheckout": "Open the payment page",
+    "paid": {
+      "title": "Payment confirmed",
+      "description": "Thank you! Your gift is recorded.",
+      "descriptionItem": "Thank you! Your purchase is confirmed.",
+      "receipt": "Keep reference {reference} — it's your receipt.",
+      "myAccount": "See it in my account",
+      "home": "Back to the home page"
+    },
+    "failed": {
+      "title": "The payment didn't go through",
+      "tryAgain": "Try again",
+      "help": "If the amount was deducted, talk to the office with reference {reference}."
+    },
+    "free": {
+      "title": "You're signed up",
+      "description": "There's nothing to pay. Your place is saved.",
+      "reference": "Your reference is {reference}."
+    },
+    "expired": "This order can no longer be paid."
+  },
+  "donate": {
+    "formTitle": "Make my gift",
+    "purpose": "Type of gift",
+    "purposes": {
+      "tithe": "Tithe",
+      "titheHint": "A tenth of your income",
+      "offering": "Offering",
+      "offeringHint": "Any amount, whenever you like",
+      "campaign": "Campaign",
+      "campaignHint": "For a specific project"
+    },
+    "amount": "Amount",
+    "amountHint": "Whole meticais. Minimum 10 MT.",
+    "amountPlaceholder": "500",
+    "quickAmounts": "Quick amounts",
+    "name": "Name (optional)",
+    "nameHint": "For the receipt only. You can leave it blank.",
+    "phone": "Mobile number (optional)",
+    "continue": "Continue to payment",
+    "continuing": "Preparing…",
+    "identity": {
+      "anonymousTitle": "This gift will be anonymous",
+      "anonymousBody": "Without signing in, no record is kept of who gave. The treasury sees the amount, not the name — and there's no way to recover this record afterwards.",
+      "anonymousAction": "Sign in so the gift is in my name",
+      "identifiedTitle": "This will be recorded in your name",
+      "identifiedBody": "With your session open, the treasury can see this gift was yours. That's what makes an annual giving statement possible.",
+      "identifiedAs": "Giving as {name}"
+    }
   }
 }

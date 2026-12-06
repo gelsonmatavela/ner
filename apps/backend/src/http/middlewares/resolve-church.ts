@@ -8,6 +8,12 @@
  *
  * Cache de um minuto: o mapa slug -> id quase nunca muda, e sem ela cada
  * pedido de uma pagina de detalhe pagava uma consulta extra.
+ *
+ * O id resolvido fica em `req.churchId` e NAO em `req.params.churchId`: o
+ * Express reconstroi o `req.params` a cada camada a partir do URL, por isso o
+ * que se escreva aqui -- num middleware montado com `router.use()` -- e
+ * descartado antes de o controller correr. Quem volta a juntar os dois e o
+ * `parseRequest` (ver `http/handler.ts`).
  */
 import type { RequestHandler } from 'express';
 import { notFound } from '../../lib/errors.js';
@@ -28,7 +34,7 @@ export const resolveChurch: RequestHandler = (req, _res, next) => {
 
     const cached = cache.get(raw);
     if (cached && cached.expiresAt > Date.now()) {
-      req.params['churchId'] = cached.id;
+      req.churchId = cached.id;
       return;
     }
 
@@ -40,7 +46,7 @@ export const resolveChurch: RequestHandler = (req, _res, next) => {
     if (!church) throw notFound('Igreja', 'Igreja nao encontrada.');
 
     cache.set(raw, { id: church.id, expiresAt: Date.now() + CACHE_TTL_MS });
-    req.params['churchId'] = church.id;
+    req.churchId = church.id;
   })().then(() => next(), next);
 };
 

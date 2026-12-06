@@ -59,7 +59,16 @@ function parseRequest<S extends RouteSchemas>(schemas: S, req: Request): RouteIn
     const schema = schemas[source];
     if (!schema) continue;
 
-    const parsed = schema.safeParse(req[source]);
+    // O slug da igreja ja foi trocado pelo id em `req.churchId` (ver
+    // `resolve-church.ts`). Nao da para o fazer no proprio `req.params`
+    // porque o Express o reconstroi a cada camada a partir do URL, logo a
+    // troca so se pode aplicar aqui, no momento em que os params sao lidos.
+    const valor =
+      source === 'params' && req.churchId !== undefined
+        ? { ...req.params, churchId: req.churchId }
+        : req[source];
+
+    const parsed = schema.safeParse(valor);
     if (parsed.success) {
       result[source] = parsed.data;
       continue;

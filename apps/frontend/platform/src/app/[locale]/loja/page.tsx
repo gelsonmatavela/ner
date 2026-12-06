@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { Info } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { ProductCard } from '@/components/cards/product-card';
-import { productCategories, products } from '@/config/products';
+import { Suspense } from 'react';
+import { ShoppingBag } from 'lucide-react';
+import { CatalogGrid, CatalogGridSkeleton } from '@/components/catalog/catalog-grid';
 import { PageHero } from '@/components/ui/page-hero';
-import { Stagger, StaggerItem } from '@/components/ui/motion';
 import { assertLocale } from '@/i18n/resolve-locale';
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/loja'>): Promise<Metadata> {
@@ -37,28 +37,11 @@ export default async function StorePage({ params }: PageProps<'/[locale]/loja'>)
             {t('orderNote')}
           </p>
 
-          <div className="flex flex-col gap-12">
-            {productCategories.map((category) => {
-              const items = products.filter((product) => product.category === category);
-              if (items.length === 0) return null;
-
-              return (
-                <div key={category}>
-                  <h2 className="text-headline-small text-on-surface">
-                    {t(`categories.${category}` as 'categories.books')}
-                  </h2>
-
-                  <Stagger className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    {items.map((product) => (
-                      <StaggerItem key={product.key} className="min-w-0">
-                        <ProductCard product={product} />
-                      </StaggerItem>
-                    ))}
-                  </Stagger>
-                </div>
-              );
-            })}
-          </div>
+          {/* Vem da base de dados: preco, stock e esgotados reais. A grelha
+              fica em Suspense para a pagina abrir sem esperar pela API. */}
+          <Suspense fallback={<CatalogGridSkeleton />}>
+            <CatalogGrid source="PRODUCT" icon={ShoppingBag} emptyLabel={t('empty')} />
+          </Suspense>
         </div>
       </section>
     </>

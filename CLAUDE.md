@@ -1,0 +1,120 @@
+# Guia para o Claude Code
+
+Plataforma SaaS multi-igreja (Igreja NER, Beira). O backend e a fonte unica das
+regras de negocio; os clientes web consomem-no.
+
+A arquitectura a fundo esta em `docs/02_PROJECT_ARCHITECTURE_GUIDE.txt`. Este
+ficheiro e o resumo operacional: o que correr, onde mexer e as armadilhas que ja
+custaram tempo.
+
+## Estrutura
+
+```
+apps/backend/            Express 5 + Prisma 7 + Zod 4 + OpenAPI
+apps/frontend/platform/  Next 16 (App Router) -- website publico + area do crente
+apps/frontend/admin/     por criar
+apps/mobile/             por criar
+packages/shared/         dinheiro (MZN), telefones +258, datas, codigos de erro
+packages/api-client/     cliente tipado gerado do OpenAPI
+packages/config/         tsconfig, ESLint e tokens de design partilhados
+```
+
+## Comandos
+
+```bash
+pnpm docker:up                      # postgres (5440) e redis (6390)
+pnpm dev                            # backend  -> :3333  (docs em /docs)
+pnpm dev:web                        # platform -> :3010
+
+pnpm typecheck && pnpm lint         # em todo o monorepo
+pnpm --filter backend test          # vitest
+pnpm --filter platform build        # o build apanha erros que o dev nao apanha
+pnpm format                         # prettier
+
+pnpm --filter backend prisma:migrate
+pnpm --filter backend db:seed
+pnpm gen:api                        # OpenAPI -> packages/api-client
+```
+
+As portas 5440/6390 sao propositadamente fora das normais, para conviverem com
+outros projectos na mesma maquina.
+
+## Convencoes
+
+- **Comentarios e nomes em portugues**, sem acentos no codigo (as mensagens de
+  UI em `messages/*.json` levam acentos). Variaveis locais em portugues:
+  `itens`, `caminho`, `terminou`, `tentativas`.
+- Comentarios explicam **porque**, nao o que. Se o codigo e obvio, nao se
+  comenta. Veja `revenue.schemas.ts` ou `payment-flow.tsx` para o tom.
+- Material Design 3 na platform: usar os tokens (`bg-surface`,
+  `text-on-surface-variant`, `text-body-large`), nunca cores cruas.
+- Dinheiro em **centavos** (`totalCents`), formatado por `formatMoney` do
+  `@igreja/shared`.
+- Datas de eventos em `Africa/Maputo` fixo -- a hora do culto e a hora local da
+  Beira, nao a do telemovel de quem ve.
+
+## Armadilhas
+
+**1. Express 5 reconstroi `req.params` em cada camada.**
+Um middleware montado com `router.use('/x/:id', mw)` que escreva em
+`req.params.id` ve essa escrita **descartada** antes de o controller correr. E
+por isso que `resolveChurch` guarda o id em `req.churchId` (propriedade do
+pedido, nao da camada) e o `parseRequest` em `http/handler.ts` o sobrepoe aos
+params antes de validar. Nao tente "simplificar" isto de volta para
+`req.params`: o catalogo volta a devolver 0 artigos sem erro nenhum.
+
+**2. `cacheComponents` esta ligado no Next 16 (platform).**
+Tudo o que depende do pedido -- `await params`, cookies, `fetch` sem cache --
+tem de viver dentro de uma fronteira `<Suspense>`, senao a rota deixa de poder
+ser pre-renderizada e o **build falha** (nao o `dev`). Por isso as paginas
+`[slug]` passam a promessa dos params por abrir ao componente suspenso, em vez
+de lhe fazerem `await` por fora. **Corra sempre `pnpm --filter platform build`
+antes de dar trabalho por terminado.**
+
+**3. O catalogo degrada de duas maneiras, de proposito.**
+`listCatalogSafe()` engole qualquer falha e mostra a seccao vazia (a morada e os
+horarios dos cultos sobrevivem a uma paragem do backend). `getCatalogItem()` so
+engole o 404 -- um 500 derruba a rota, porque fingir "nao encontrado" perante
+uma avaria esconde-a.
+
+**4. O `.env` so e lido no arranque.**
+O `tsx watch` vigia os `.ts` importados, nao o `.env`. Depois de o editar, toque
+num ficheiro de codigo (ou reinicie) ou a API continua com a configuracao velha
+-- sem dar erro, apenas a comportar-se como se nada estivesse configurado.
+
+## NetShop (gateway de pagamentos)
+
+**A API e 100% LIVE. Nao existe sandbox nem subdominio de testes.** Com
+`NETSHOP_API_KEY` preenchida, qualquer pagamento disparado desta maquina move
+dinheiro real. Para testar fluxos sem pagar, deixe as credenciais vazias: o
+`isConfigured()` detecta-o e a UI cai na confirmacao manual.
+
+- As tres credenciais (`API_KEY`, `WALLET_ID`, `WEBHOOK_SECRET`) andam juntas --
+  meia configuracao faz a API recusar-se a arrancar, de proposito.
+- Diagnostico: `GET /v1/integrations/netshop/health` deve dar
+  `canonicalHost: true`.
+- Webhook: `POST /v1/webhooks/netshop`, assinatura HMAC-SHA256 sobre o corpo
+  **cru** (por isso o `express.raw()` so neste caminho, em `http/app.ts`).
+  Eventos tratados: `charge.paid|failed|pending`, `payout.completed|failed`.
+  `refund.created`, `dispute.opened` e `subscription.renewed` ainda nao.
+- Em desenvolvimento o webhook precisa de um tunel
+  (`cloudflared tunnel --url http://localhost:3333`), porque o NetShop nao
+  alcanca `localhost`.
+
+**Por confirmar:** `NETSHOP_AMOUNT_UNIT=metical` e uma **deducao**, nao um facto
+documentado -- a tabela de minimos ("M-Pesa: 10 MT") so fecha assim. Se o
+NetShop confirmar que espera centavos, mude para `cent` e nao ha mais nada a
+corrigir no codigo. Confirme o valor debitado no primeiro pagamento real.
+
+## Estado actual
+
+**Backend** -- igrejas, contas e sessoes, catalogo, encomendas, pagamentos pela
+gateway NetShop, divisoes por beneficiario e liquidacoes. 132 testes passam.
+
+**Platform** -- website publico (inicio, sobre, eventos, loja, cursos, conteudo,
+doar) em pt/en, mais entrar, criar conta, area da conta, detalhe de cada artigo
+do catalogo e ecra de pagamento. Catalogo vindo da base de dados, com stock e
+lugares reais.
+
+**A seguir** -- `apps/frontend/admin` (seccao 5 do guia de arquitectura) e
+`apps/mobile` (seccao 7).

@@ -20,7 +20,17 @@ import { ThemeToggle } from './theme-toggle';
  * rola, muda para `surface-container` -- e assim que o M3 marca a separacao
  * entre a barra e o conteudo, em vez de usar uma sombra.
  */
-export function TopAppBar() {
+/**
+ * `accountSlot` entra por propriedade e nao por import: ler a sessao precisa
+ * dos cookies httpOnly, que so existem no servidor, e esta barra e de cliente
+ * (tem menu, scroll e tema). Passar o componente ja renderizado e a forma de
+ * os dois conviverem.
+ */
+interface TopAppBarProps {
+  accountSlot?: React.ReactNode;
+}
+
+export function TopAppBar({ accountSlot }: TopAppBarProps) {
   const t = useTranslations('navigation');
   const tCommon = useTranslations('common');
   const pathname = usePathname();
@@ -106,6 +116,8 @@ export function TopAppBar() {
           <span className="hidden sm:inline-flex">
             <LanguageMenu />
           </span>
+
+          {accountSlot}
 
           <LinkButton href={primaryAction.href} variant="filled" className="ml-1">
             {t('donate')}

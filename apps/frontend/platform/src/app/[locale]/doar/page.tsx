@@ -1,5 +1,6 @@
 import { formatMoney } from '@igreja/shared';
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { Info, Receipt } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { givingPurposes, paymentMethods } from '@/config/giving';
@@ -11,6 +12,8 @@ import { PageHero } from '@/components/ui/page-hero';
 import { Stagger, StaggerItem } from '@/components/ui/motion';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { assertLocale } from '@/i18n/resolve-locale';
+import { DonateForm } from '@/components/forms/donate-form';
+import { getCurrentUser } from '@/lib/session';
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/doar'>): Promise<Metadata> {
   const locale = assertLocale((await params).locale);
@@ -20,11 +23,24 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/doar'>):
 
 const stepKeys = ['first', 'second', 'third'] as const;
 
+/**
+ * O formulario, com o nome ja preenchido a quem tem sessao.
+ *
+ * Separado da pagina porque ler o cookie da sessao e dado do pedido: sem esta
+ * fronteira, o resto -- as finalidades, os passos, os numeros das carteiras --
+ * deixava de poder ser gerado no build so por causa de um campo preenchido.
+ */
+async function DonateFormLoader() {
+  const user = await getCurrentUser();
+  return <DonateForm userName={user?.name ?? null} returnTo="/doar" />;
+}
+
 export default async function GivingPage({ params }: PageProps<'/[locale]/doar'>) {
   const locale = assertLocale((await params).locale);
   setRequestLocale(locale);
 
   const t = await getTranslations({ locale, namespace: 'giving' });
+  const tDonate = await getTranslations({ locale, namespace: 'donate' });
   const tImages = await getTranslations({ locale, namespace: 'images' });
   const tProjects = await getTranslations({ locale, namespace: 'projects' });
 
@@ -36,8 +52,26 @@ export default async function GivingPage({ params }: PageProps<'/[locale]/doar'>
         description={t('description')}
         image="/images/correntes-quebradas.jpg"
         imageAlt={tImages('giving')}
-      />
-
+      />{' '}
+      {/* O formulario vem primeiro: quem entrou nesta pagina ja decidiu dar.
+          Obriga-lo a ler tres seccoes antes de encontrar o campo do valor e
+          perder quem veio com pressa. */}
+      <section className="bg-surface-container-low py-12 lg:py-16">
+        <div className="container-page">
+          <div className="mx-auto w-full max-w-2xl">
+            <h2 className="text-headline-medium text-on-surface">{tDonate('formTitle')}</h2>
+            <div className="mt-8 rounded-lg bg-surface p-6 shadow-level1 sm:p-8">
+              <Suspense
+                fallback={
+                  <div className="h-[42rem] animate-pulse rounded-md bg-surface-container" />
+                }
+              >
+                <DonateFormLoader />
+              </Suspense>
+            </div>
+          </div>
+        </div>
+      </section>
       <section className="bg-surface py-16 lg:py-24">
         <div className="container-page">
           <Stagger className="grid gap-4 lg:grid-cols-3">
@@ -77,7 +111,6 @@ export default async function GivingPage({ params }: PageProps<'/[locale]/doar'>
           </Stagger>
         </div>
       </section>
-
       <section className="bg-surface-container-low py-16 lg:py-24">
         <div className="container-page">
           <div className="grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
@@ -133,7 +166,6 @@ export default async function GivingPage({ params }: PageProps<'/[locale]/doar'>
           </div>
         </div>
       </section>
-
       <section className="bg-surface py-16 lg:py-24">
         <div className="container-page">
           <SectionHeading

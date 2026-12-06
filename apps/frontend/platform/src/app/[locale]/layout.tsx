@@ -8,6 +8,7 @@ import { BackToTop } from '@/components/layout/back-to-top';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { themeScript } from '@/components/layout/theme-toggle';
 import { TopAppBar } from '@/components/layout/top-app-bar';
+import { AccountLink } from '@/components/layout/account-link';
 import { routing } from '@/i18n/routing';
 import '../globals.css';
 
@@ -58,8 +59,23 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
 
   // data-scroll-behavior: no Next 16 o scroll suave do CSS deixou de ser
   // anulado nas navegacoes; este atributo devolve essa gestao ao framework.
+  //
+  // suppressHydrationWarning: o `themeScript` aqui em baixo escreve
+  // `data-theme` no <html> ANTES da primeira pintura -- e tem mesmo de ser
+  // antes, senao a pagina pisca no tema errado. O servidor nao sabe o que esta
+  // no localStorage de quem pede, por isso o HTML que envia nunca traz esse
+  // atributo e o React reclama da diferenca na hidratacao. A diferenca e
+  // intencional: e o unico sitio onde o cliente sabe mais do que o servidor.
+  //
+  // Isto nao esconde outros erros: o React so ignora os atributos DESTE
+  // elemento, e nao desce aos filhos.
   return (
-    <html lang={locale} data-scroll-behavior="smooth" className={`${roboto.variable} h-full`}>
+    <html
+      lang={locale}
+      data-scroll-behavior="smooth"
+      className={`${roboto.variable} h-full`}
+      suppressHydrationWarning
+    >
       <head>
         {/* Aplica o tema guardado antes da primeira pintura. */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
@@ -79,14 +95,21 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
             dinamicas, o Next 16 exige esta fronteira.
           */}
           <Suspense fallback={<div className="h-16 bg-surface" />}>
-            <TopAppBar />
+            <TopAppBar accountSlot={<AccountLink />} />
           </Suspense>
 
           <main id="main-content" className="flex-1">
             {children}
           </main>
 
-          <SiteFooter />
+          {/*
+            O rodape tem o menu de idioma, que le o caminho actual
+            (usePathname). Nas rotas dinamicas -- /loja/[slug] e companhia --
+            esse caminho so existe no pedido, e o Next 16 exige a fronteira.
+          */}
+          <Suspense fallback={<div className="h-64 bg-surface-container" />}>
+            <SiteFooter />
+          </Suspense>
           <BackToTop />
         </NextIntlClientProvider>
       </body>

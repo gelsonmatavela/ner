@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { EventCard } from '@/components/cards/event-card';
-import { events, type EventItem } from '@/config/events';
 import { PageHero } from '@/components/ui/page-hero';
-import { Stagger, StaggerItem } from '@/components/ui/motion';
+import { Ticket } from 'lucide-react';
+import { CatalogGrid, CatalogGridSkeleton } from '@/components/catalog/catalog-grid';
 import { assertLocale } from '@/i18n/resolve-locale';
 
 export async function generateMetadata({
@@ -21,10 +21,6 @@ export default async function EventsPage({ params }: PageProps<'/[locale]/evento
   const t = await getTranslations({ locale, namespace: 'events' });
   const tImages = await getTranslations({ locale, namespace: 'images' });
 
-  // Tipo alargado de proposito: a lista vem de um ficheiro de configuracao
-  // hoje, mas vira da API -- o estado vazio tem de existir desde ja.
-  const upcoming: ReadonlyArray<EventItem> = events;
-
   return (
     <>
       <PageHero
@@ -37,19 +33,10 @@ export default async function EventsPage({ params }: PageProps<'/[locale]/evento
 
       <section className="bg-surface-container-low py-16 lg:py-24">
         <div className="container-page">
-          {upcoming.length === 0 ? (
-            <p className="rounded-md border border-outline-variant bg-surface p-10 text-center text-on-surface-variant">
-              {t('noEvents')}
-            </p>
-          ) : (
-            <Stagger className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {upcoming.map((event) => (
-                <StaggerItem key={event.key} className="min-w-0">
-                  <EventCard event={event} featured={event.featured} />
-                </StaggerItem>
-              ))}
-            </Stagger>
-          )}
+          {/* Vem da base de dados: lugares e inscricoes reais. */}
+          <Suspense fallback={<CatalogGridSkeleton />}>
+            <CatalogGrid source="EVENT_TICKET" icon={Ticket} emptyLabel={t('empty')} />
+          </Suspense>
         </div>
       </section>
     </>

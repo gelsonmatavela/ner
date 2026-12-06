@@ -24,6 +24,7 @@ import {
   orderListSchema,
   orderParamSchema,
   orderSchema,
+  orderSummarySchema,
   paymentStateSchema,
   payoutListSchema,
   payoutParamSchema,
@@ -247,6 +248,33 @@ export const revenuePaths: ZodOpenApiPathsObject = {
         200: {
           description: 'Artigo',
           content: { 'application/json': { schema: catalogItemSchema } },
+        },
+        404: errorResponses[404],
+        500: errorResponses[500],
+      },
+    },
+  },
+
+  '/v1/churches/{churchId}/orders/{orderId}/summary': {
+    get: {
+      summary: 'Resumo de uma encomenda (publico)',
+      description: [
+        'O essencial de uma encomenda, acessivel por quem tiver o id.',
+        '',
+        'Existe por causa das doacoes ANONIMAS: quem doa sem conta nao e dono',
+        'de nada, logo `GET /orders/{orderId}` responde-lhe 404 -- e mesmo',
+        'assim precisa de ver quanto vai pagar e se o pagamento passou.',
+        '',
+        'Nao devolve nada que identifique quem contribuiu: nem nome, nem',
+        'telefone, nem nota, nem a divisao por beneficiario. Para isso use',
+        '`GET /orders/{orderId}`, que exige ser dono ou tesoureiro.',
+      ].join('\n'),
+      tags: TAGS,
+      requestParams: { path: orderParamSchema },
+      responses: {
+        200: {
+          description: 'Resumo',
+          content: { 'application/json': { schema: orderSummarySchema } },
         },
         404: errorResponses[404],
         500: errorResponses[500],

@@ -241,7 +241,8 @@
         "description": "Três dias fora da cidade para casais que querem parar e conversar.",
         "longDescription": "Três dias no Savane, com sessões de manhã, tarde livre e noites de conversa. O valor cobre alojamento, refeições e transporte. Há apoio para casais que não consigam pagar — fale com a secretaria."
       }
-    }
+    },
+    "empty": "Ainda não há encontros marcados."
   },
   "sermons": {
     "eyebrow": "Conteúdo",
@@ -295,7 +296,8 @@
       "pastorSamuel": "Pr. Samuel Mabjaia",
       "pastoraLidia": "Pra. Lídia Chissano",
       "deaconJoao": "Diác. João Tembe"
-    }
+    },
+    "empty": "Ainda não há conteúdo publicado."
   },
   "courses": {
     "eyebrow": "Aprender",
@@ -342,7 +344,8 @@
         "title": "Escola de louvor",
         "description": "Teoria musical, instrumento e vida de equipa para quem serve no louvor."
       }
-    }
+    },
+    "empty": "Ainda não há cursos abertos."
   },
   "store": {
     "eyebrow": "Loja",
@@ -391,7 +394,8 @@
         "title": "Álbum do coro",
         "description": "Doze canções gravadas ao vivo no templo."
       }
-    }
+    },
+    "empty": "Ainda não há artigos na loja."
   },
   "giving": {
     "eyebrow": "Contribuir",
@@ -546,5 +550,161 @@
     "store": "Multidão de mãos erguidas para o céu",
     "giving": "Punho a quebrar correntes, símbolo de libertação",
     "contact": "Interior do templo visto da entrada"
+  },
+  "auth": {
+    "login": {
+      "title": "Entrar na sua conta",
+      "description": "Precisa de conta para comprar, inscrever-se num curso ou levantar um bilhete.",
+      "submit": "Entrar",
+      "pending": "A entrar…",
+      "noAccount": "Ainda não tem conta?",
+      "createAccount": "Criar conta"
+    },
+    "register": {
+      "title": "Criar conta",
+      "description": "Leva menos de um minuto. Fica logo membro da Igreja NER.",
+      "submit": "Criar conta",
+      "pending": "A criar…",
+      "hasAccount": "Já tem conta?",
+      "login": "Entrar"
+    },
+    "fields": {
+      "name": "Nome completo",
+      "email": "Email",
+      "phone": "Telemóvel",
+      "phoneHint": "Opcional. É o número para onde vai o pedido de pagamento do M-Pesa.",
+      "password": "Palavra-passe",
+      "passwordHint": "Pelo menos 8 caracteres. Uma frase que só o senhor saiba vale mais do que símbolos."
+    },
+    "account": {
+      "title": "A minha conta",
+      "description": "O que já comprou, doou e em que se inscreveu.",
+      "greeting": "Olá, {name}",
+      "logout": "Terminar sessão",
+      "noOrders": "Ainda não tem nada registado.",
+      "noOrdersHint": "Quando comprar um artigo ou se inscrever num encontro, aparece aqui.",
+      "browse": "Ver a loja",
+      "anonymousNote": "As doações feitas sem sessão aberta não aparecem aqui: são anónimas e não têm dono."
+    },
+    "required": "Precisa de entrar para continuar.",
+    "signedInAs": "Sessão iniciada como {name}"
+  },
+  "catalog": {
+    "backToList": "Voltar",
+    "free": "Gratuito",
+    "buy": "Comprar",
+    "register": "Inscrever-me",
+    "reserve": "Reservar lugar",
+    "enrol": "Inscrever-me no curso",
+    "download": "Comprar e descarregar",
+    "buying": "A preparar…",
+    "quantity": "Quantidade",
+    "notFound": "Não encontrámos este item.",
+    "notFoundHint": "Pode ter sido retirado ou o endereço estar errado.",
+    "loginToBuy": "Entrar para comprar",
+    "loginToRegister": "Entrar para me inscrever",
+    "loginNote": "Precisa de conta para levar este item — é como sabemos a quem entregar.",
+    "stock": {
+      "available": "{count, plural, =1 {Resta 1 unidade} other {Restam # unidades}}",
+      "low": "Últimas {count} unidades",
+      "soldOut": "Esgotado",
+      "soldOutHint": "Avise a secretaria se quiser ser informado quando houver mais."
+    },
+    "seats": {
+      "available": "{count, plural, =1 {Resta 1 lugar} other {Restam # lugares}} de {total}",
+      "low": "Últimos {count} lugares",
+      "soldOut": "Sem lugares",
+      "soldOutHint": "A lotação está completa. Fale com a secretaria para entrar na lista de espera.",
+      "counted": "Os lugares em pagamento já contam como ocupados."
+    },
+    "unlimited": "Disponível",
+    "when": "Quando",
+    "where": "Onde",
+    "ended": "Este encontro já terminou.",
+    "splitNote": "{percent}% do valor desta compra vai directamente para {beneficiary}.",
+    "sections": {
+      "shop": "Loja",
+      "events": "Eventos",
+      "courses": "Cursos",
+      "content": "Conteúdo"
+    },
+    "quantityDecrease": "Menos um",
+    "quantityIncrease": "Mais um"
+  },
+  "checkout": {
+    "title": "Pagamento",
+    "orderReference": "Encomenda {reference}",
+    "total": "Total a pagar",
+    "chooseMethod": "Como quer pagar?",
+    "payerPhone": "Número que vai pagar",
+    "payerPhoneHint": "Vai receber o pedido neste número. Exemplo: 84 123 4567.",
+    "pay": "Pagar {amount}",
+    "paying": "A enviar o pedido…",
+    "methods": {
+      "mpesa": "M-Pesa",
+      "mpesaHint": "Vodacom — números 84 e 85",
+      "emola": "e-Mola",
+      "emolaHint": "Movitel — números 86 e 87",
+      "mkesh": "mKesh",
+      "mkeshHint": "Tmcel — números 82 e 83",
+      "card": "Visa / Mastercard",
+      "cardHint": "Abre a página segura do NetShop"
+    },
+    "waiting": {
+      "title": "A aguardar a sua confirmação",
+      "description": "Veja o telemóvel e introduza o PIN para autorizar o pagamento.",
+      "stillWaiting": "Continuamos à espera. Isto pode demorar até dois minutos.",
+      "checkAgain": "Verificar agora"
+    },
+    "redirecting": "A encaminhar para a página segura de pagamento…",
+    "openCheckout": "Abrir a página de pagamento",
+    "paid": {
+      "title": "Pagamento confirmado",
+      "description": "Obrigado! Já registámos a sua contribuição.",
+      "descriptionItem": "Obrigado! A sua compra está confirmada.",
+      "receipt": "Guarde a referência {reference} — é o seu comprovativo.",
+      "myAccount": "Ver na minha conta",
+      "home": "Voltar à página inicial"
+    },
+    "failed": {
+      "title": "O pagamento não foi concluído",
+      "tryAgain": "Tentar outra vez",
+      "help": "Se o valor foi descontado, fale com a secretaria com a referência {reference}."
+    },
+    "free": {
+      "title": "Inscrição confirmada",
+      "description": "Não há nada a pagar. Guardámos o seu lugar.",
+      "reference": "A sua referência é {reference}."
+    },
+    "expired": "Esta encomenda já não pode ser paga."
+  },
+  "donate": {
+    "formTitle": "Fazer a minha contribuição",
+    "purpose": "Tipo de contribuição",
+    "purposes": {
+      "tithe": "Dízimo",
+      "titheHint": "A décima parte do rendimento",
+      "offering": "Oferta",
+      "offeringHint": "Um valor livre, quando quiser",
+      "campaign": "Campanha",
+      "campaignHint": "Para um projecto específico"
+    },
+    "amount": "Valor",
+    "amountHint": "Em meticais inteiros. Mínimo 10 MT.",
+    "amountPlaceholder": "500",
+    "quickAmounts": "Valores rápidos",
+    "name": "Nome (opcional)",
+    "nameHint": "Só para o recibo. Pode deixar em branco.",
+    "phone": "Telemóvel (opcional)",
+    "continue": "Continuar para o pagamento",
+    "continuing": "A preparar…",
+    "identity": {
+      "anonymousTitle": "Esta contribuição vai ficar anónima",
+      "anonymousBody": "Sem sessão aberta, não fica registado quem deu. A tesouraria vê o valor, não vê o nome — e depois não há forma de recuperar este registo.",
+      "anonymousAction": "Entrar para a contribuição ficar no meu nome",
+      "identifiedTitle": "Vai ficar registada no seu nome",
+      "identifiedBody": "Com a sessão aberta, a tesouraria vê que esta contribuição foi sua. É o que permite emitir o seu comprovativo anual.",
+      "identifiedAs": "A contribuir como {name}"
+    }
   }
 }

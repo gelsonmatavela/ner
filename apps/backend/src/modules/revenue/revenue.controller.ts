@@ -28,6 +28,7 @@ import {
   getBeneficiaryBalance,
   getCatalogItem,
   getOrder,
+  getOrderSummary,
   getRevenueSummary,
   listBeneficiaries,
   listCatalogItems,
@@ -102,6 +103,11 @@ export const createOrderController = route(
 
 export const getOrderController = route({ params: orderParamSchema }, async ({ params }, { req }) =>
   ok(await getOrder(params.churchId, params.orderId, actorFrom(req))),
+);
+
+/** Publico pelo id: e por aqui que uma doacao anonima se acompanha. */
+export const orderSummaryController = route({ params: orderParamSchema }, async ({ params }) =>
+  ok(await getOrderSummary(params.churchId, params.orderId)),
 );
 
 export const myOrdersController = route(

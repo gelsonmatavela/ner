@@ -5,15 +5,15 @@ backend (fonte unica das regras de negocio) e os clientes que o consomem.
 
 ## Estado actual
 
-| Peca                     | Estado                                                                         |
-| ------------------------ | ------------------------------------------------------------------------------ |
-| `apps/backend`           | Fases 0-1: Express + Zod + Prisma + OpenAPI + Docker. Modulos: health, igrejas |
-| `packages/shared`        | Dinheiro (MZN), telefones +258, datas, paginacao, codigos de erro              |
-| `packages/api-client`    | Cliente tipado gerado do OpenAPI                                               |
-| `packages/config`        | tsconfig, ESLint e tokens de design partilhados                                |
-| `apps/frontend/platform` | Website publico da igreja em Material Design 3: Next 16, Tailwind v4, pt/en    |
-| `apps/frontend/admin`    | Por criar (seccao 5 do guia de arquitectura)                                   |
-| `apps/mobile`            | Por criar (seccao 7)                                                           |
+| Peca                     | Estado                                                                                                                |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `apps/backend`           | Express + Zod + Prisma + OpenAPI + Docker. Contas, catalogo, encomendas, pagamentos (NetShop), divisoes e liquidacoes |
+| `packages/shared`        | Dinheiro (MZN), telefones +258, datas, paginacao, codigos de erro                                                     |
+| `packages/api-client`    | Cliente tipado gerado do OpenAPI                                                                                      |
+| `packages/config`        | tsconfig, ESLint e tokens de design partilhados                                                                       |
+| `apps/frontend/platform` | Website publico e area do crente em Material Design 3: Next 16, Tailwind v4, pt/en. Catalogo, contas e pagamentos     |
+| `apps/frontend/admin`    | Por criar (seccao 5 do guia de arquitectura)                                                                          |
+| `apps/mobile`            | Por criar (seccao 7)                                                                                                  |
 
 ## Comecar
 
@@ -42,9 +42,10 @@ Depois disto:
 - Documentacao: <http://localhost:3333/docs>
 - Estado: <http://localhost:3333/health>
 
-O website ainda nao consome a API: o conteudo vive em
-`apps/frontend/platform/src/config` e nos ficheiros de traducao. Ver o README
-dessa app para saber o que muda quando cada fase do backend entrar.
+O catalogo (loja, eventos, cursos, conteudo), as contas e os pagamentos ja vem
+da API. O que continua a viver em `apps/frontend/platform/src/config` e nos
+ficheiros de traducao e o conteudo institucional: equipa, projectos, horarios e
+textos de apresentacao.
 
 ## Comandos
 
@@ -68,8 +69,8 @@ diferencas por commitar.
 ```
 apps/
   backend/            Express 5 + Prisma 7 + Zod 4 (API)
-  frontend/admin/     Next.js  - painel de gestao          (por criar)
-  frontend/platform/  Next.js  - website + portal do crente (por criar)
+  frontend/admin/     Next.js  - painel de gestao           (por criar)
+  frontend/platform/  Next.js  - website + portal do crente
   mobile/             Expo     - app do crente              (por criar)
 packages/
   api-client/         cliente TypeScript gerado do OpenAPI
@@ -96,8 +97,9 @@ docker/               compose de desenvolvimento e de producao
 
 ## Proximos passos
 
-1. Backend fase 2: autenticacao (JWT, refresh, RBAC por `Membership`).
-2. Backend fase 3: membros, doacoes, campanhas e pagamentos (M-Pesa/e-Mola).
-3. `apps/frontend/admin`: layout, login e protecao de rotas.
+1. `apps/frontend/admin`: layout, login e protecao de rotas (seccao 5 do guia).
+2. Webhooks por tratar: `refund.created`, `dispute.opened`,
+   `subscription.renewed` (ver `revenue.gateway.ts`).
+3. `apps/mobile` (seccao 7).
 
 O plano completo esta em `docs/02_PROJECT_ARCHITECTURE_GUIDE.txt`.

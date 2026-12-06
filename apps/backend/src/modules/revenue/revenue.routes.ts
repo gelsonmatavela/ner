@@ -23,6 +23,7 @@ import {
   listPayoutsController,
   myOrdersController,
   netshopWebhookController,
+  orderSummaryController,
   paymentStatusController,
   payoutStatusController,
   revenueSummaryController,
@@ -62,6 +63,7 @@ revenueRouter.post('/churches/:churchId/orders', optionalAuth, createOrderContro
 // estado do pagamento -- sem nome, sem telefone -- para o ecra de pagamento
 // poder acompanhar sem obrigar a conta.
 revenueRouter.get('/churches/:churchId/orders/:orderId/payment', paymentStatusController);
+revenueRouter.get('/churches/:churchId/orders/:orderId/summary', orderSummaryController);
 revenueRouter.post(
   '/churches/:churchId/orders/:orderId/checkout',
   checkoutRateLimit,

@@ -304,6 +304,44 @@ export const checkoutSchema = z
   })
   .meta({ id: 'Checkout', description: 'Resultado de iniciar um pagamento na gateway.' });
 
+/**
+ * Resumo PUBLICO de uma encomenda, pelo seu id.
+ *
+ * Existe por causa das doacoes anonimas: quem doa sem conta nao e dono de
+ * nada, logo `GET /orders/:id` responde-lhe 404 -- e mesmo assim precisa de
+ * ver quanto vai pagar e se o pagamento passou.
+ *
+ * So leva o que nao identifica ninguem. Nome, telefone e nota ficam de fora:
+ * o id e dificil de adivinhar, mas "dificil de adivinhar" nao e o mesmo que
+ * "autenticado", e os dados de quem contribui nao andam atras disso.
+ */
+export const orderSummarySchema = z
+  .object({
+    id: idSchema,
+    reference: z.string(),
+    source: z.enum(REVENUE_SOURCES),
+    status: z.enum(['PENDING', 'CONFIRMED', 'CANCELLED', 'REFUNDED']),
+    totalCents: z.number().int(),
+    currency: z.string(),
+    createdAt: z.iso.datetime(),
+    /** Descricao e quantidade de cada linha. Sem precos por beneficiario. */
+    items: z.array(
+      z.object({
+        description: z.string(),
+        quantity: z.number().int(),
+        totalCents: z.number().int(),
+      }),
+    ),
+    payment: z
+      .object({
+        status: z.enum(['PENDING', 'PAID', 'FAILED', 'CANCELLED', 'REFUNDED']),
+        amountCents: z.number().int(),
+        paidAt: z.iso.datetime().nullable(),
+      })
+      .nullable(),
+  })
+  .meta({ id: 'OrderSummary', description: 'O essencial de uma encomenda, sem dados pessoais.' });
+
 export const paymentStateSchema = z
   .object({
     paymentId: idSchema,
@@ -417,6 +455,7 @@ export type Availability = z.infer<typeof availabilitySchema>;
 export type StartCheckoutInput = z.infer<typeof startCheckoutSchema>;
 export type CheckoutDto = z.infer<typeof checkoutSchema>;
 export type PaymentStateDto = z.infer<typeof paymentStateSchema>;
+export type OrderSummaryDto = z.infer<typeof orderSummarySchema>;
 export type CreatePayoutInput = z.infer<typeof createPayoutSchema>;
 export type PayoutDto = z.infer<typeof payoutSchema>;
 export type ListPayoutsQuery = z.infer<typeof listPayoutsQuerySchema>;
