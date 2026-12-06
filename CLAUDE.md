@@ -113,6 +113,13 @@ pagina publica, de proposito: quem chega em crise nao le a pagina toda, le o
 que esta onde carrega. Os psicologos sao voluntarios e podem demorar -- deixar
 essa ambiguidade de pe seria o erro mais caro desta funcionalidade.
 
+**Preco.** Cada psicologo tem o seu (`priceCents` no perfil); zero = voluntario
+que nao cobra. Uma consulta paga gera uma `Order` com `source: SERVICE` atraves
+de `createServiceOrder`, e segue pelo ecra de pagamento que ja existia -- em vez
+de abrir um segundo caminho para o dinheiro entrar. **O preco vem sempre do
+perfil, nunca do formulario**, tal como no catalogo. Uma **urgencia nao cobra
+nada**, mesmo quando o psicologo cobra: quem esta em crise nao passa por caixa.
+
 ## NetShop (gateway de pagamentos)
 
 **A API e 100% LIVE. Nao existe sandbox nem subdominio de testes.** Com
@@ -141,7 +148,7 @@ corrigir no codigo. Confirme o valor debitado no primeiro pagamento real.
 
 **Backend** -- igrejas, contas e sessoes, catalogo, encomendas, pagamentos pela
 gateway NetShop, divisoes por beneficiario, liquidacoes e a seccao de terapia
-(psicologos voluntarios, marcacoes e fila de urgencias). 153 testes passam.
+(psicologos, marcacoes com pagamento e fila de urgencias). 158 testes passam.
 
 **Platform** -- website publico (inicio, sobre, eventos, loja, cursos, conteudo,
 doar, terapia) em pt/en, mais entrar, criar conta, area da conta, detalhe de
@@ -150,8 +157,8 @@ com stock e lugares reais.
 
 **A seguir**
 
-1. Terapia: marcar a consulta (`/terapia/[id]/marcar`), a area do psicologo
-   (fila de urgencias e agenda) e a videoconferencia em Jitsi auto-alojado --
-   o backend ja tem tudo o que estas tres precisam.
+1. Terapia: a area do psicologo (fila de urgencias e agenda) e a
+   videoconferencia em Jitsi auto-alojado -- o backend ja tem tudo o que as
+   duas precisam.
 2. `apps/frontend/admin` (seccao 5 do guia de arquitectura).
 3. `apps/mobile` (seccao 7).

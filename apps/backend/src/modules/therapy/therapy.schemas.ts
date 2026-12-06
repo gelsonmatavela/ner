@@ -70,6 +70,9 @@ export const therapistPublicSchema = z
     specialties: z.array(z.string()),
     languages: z.array(z.string()),
     sessionMinutes: z.number().int(),
+    /** Quanto custa a sessao, em centavos. ZERO = nao se paga. */
+    priceCents: z.number().int(),
+    currency: z.string(),
     acceptsUrgent: z.boolean(),
     /** De servico neste momento. O site mostra-o como um sinal verde. */
     onDuty: z.boolean(),
@@ -106,6 +109,11 @@ export const createTherapistSchema = z
     languages: z.array(z.string().trim().min(2).max(20)).max(8).default(['pt']),
     acceptsUrgent: z.boolean().default(false),
     sessionMinutes: z.number().int().min(15).max(180).default(50),
+    /**
+     * Preco da sessao em centavos, definido ao registar o psicologo.
+     * Zero (o valor por omissao) = voluntario que nao cobra.
+     */
+    priceCents: z.number().int().min(0).max(1_000_000_00).default(0),
   })
   .meta({ id: 'CreateTherapist' });
 
@@ -137,6 +145,13 @@ export const appointmentSchema = z
     reason: z.string().nullable(),
     scheduledFor: z.iso.datetime().nullable(),
     durationMinutes: z.number().int(),
+    /** Quanto custou. Zero quando o psicologo nao cobra. */
+    priceCents: z.number().int(),
+    /**
+     * A encomenda a pagar. Null quando a consulta e gratuita OU ja esta paga
+     * -- o ecra so manda pagar enquanto houver algo por liquidar.
+     */
+    orderId: idSchema.nullable(),
     /** So vem preenchido quando a sessao esta prestes a comecar ou a decorrer. */
     videoRoom: z.string().nullable(),
     therapist: therapistPublicSchema

@@ -1,5 +1,6 @@
 import { UserRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { formatMoney } from '@igreja/shared';
 import { Card } from '@/components/ui/card';
 import { MediaPlaceholder } from '@/components/ui/media-placeholder';
 import { Link } from '@/i18n/navigation';
@@ -52,9 +53,18 @@ export function TherapistCard({ therapist }: { therapist: Therapist }) {
             </ul>
           ) : null}
 
-          <p className="mt-auto pt-4 text-body-small text-on-surface-variant">
-            {t('sessionLength', { minutes: therapist.sessionMinutes })}
-          </p>
+          {/* O preco aparece ja na listagem: quem esta a comparar precisa de
+              saber quanto custa cada um antes de abrir quatro perfis. */}
+          <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pt-4">
+            <span className="text-title-small text-primary">
+              {therapist.priceCents === 0
+                ? t('price.free')
+                : formatMoney(therapist.priceCents, { currency: therapist.currency })}
+            </span>
+            <span className="text-body-small text-on-surface-variant">
+              {t('sessionLength', { minutes: therapist.sessionMinutes })}
+            </span>
+          </div>
         </div>
       </Link>
     </Card>

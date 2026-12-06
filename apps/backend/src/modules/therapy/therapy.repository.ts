@@ -16,6 +16,9 @@ export type TherapistWithAvailability = Prisma.TherapistProfileGetPayload<{
 
 export const appointmentInclude = {
   therapist: { select: { id: true, displayName: true, photoUrl: true } },
+  // So o que o ecra precisa para decidir se ainda ha algo a pagar. Nao traz o
+  // detalhe da encomenda: quem o quiser usa o modulo de receitas.
+  order: { select: { id: true, status: true, totalCents: true } },
 } satisfies Prisma.AppointmentInclude;
 
 export type AppointmentWithTherapist = Prisma.AppointmentGetPayload<{

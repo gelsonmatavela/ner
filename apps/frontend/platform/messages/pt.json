@@ -539,7 +539,7 @@
     },
     "therapy": {
       "metaTitle": "Acompanhamento psicologico",
-      "metaDescription": "Psicologos voluntarios da Igreja NER atendem gratuitamente, por video. Marque uma conversa normal ou urgente."
+      "metaDescription": "Psicologos voluntarios da Igreja NER atendem por video. Marque uma conversa normal ou urgente; o preco de cada psicologo esta no seu perfil."
     }
   },
   "theme": {
@@ -715,11 +715,11 @@
   "therapy": {
     "eyebrow": "Acompanhamento psicologico",
     "title": "Nao tem de passar por isto sozinho",
-    "description": "Psicologos voluntarios da NER atendem, gratuitamente, quem precisa de falar. Com conta aberta, marca uma conversa — normal ou urgente — e a sessao acontece aqui mesmo, por video.",
+    "description": "Psicologos voluntarios da NER atendem quem precisa de falar. Com conta aberta, marca uma conversa — normal ou urgente — e a sessao acontece aqui mesmo, por video. O preco de cada psicologo esta no seu perfil; ha quem nao cobre nada.",
     "whoTitle": "Quem atende",
     "whoDescription": "Voluntarios da igreja, com formacao em psicologia. Veja com quem prefere falar antes de marcar.",
     "howTitle": "Como funciona",
-    "howDescription": "Tres passos, e nenhum deles custa dinheiro.",
+    "howDescription": "Tres passos. O preco, quando existe, esta a vista antes de marcar.",
     "steps": {
       "first": "Escolha o psicologo com quem quer falar, ou peca uma conversa urgente sem escolher ninguem.",
       "second": "Entre na sua conta e descreva, se quiser, o que o traz aqui. So o psicologo que o atender le o que escrever.",
@@ -731,8 +731,8 @@
         "body": "O que escrever e o que disser na sessao e seu e de quem o atende. A direccao da igreja nao tem acesso."
       },
       "free": {
-        "title": "Nao se paga nada",
-        "body": "Os psicologos sao voluntarios da igreja. Nao ha consulta paga, nem cobranca escondida."
+        "title": "Preco a vista",
+        "body": "Ha voluntarios que nao cobram nada e outros com um valor por sessao. O preco de cada um esta no seu perfil, antes de marcar."
       },
       "urgent": {
         "title": "Pedido urgente",
@@ -755,6 +755,28 @@
     "loginToBook": "Entrar para marcar",
     "loginNote": "E precisa de conta para o atendimento poder ser retomado e para so o psicologo ver o que escrever.",
     "empty": "Ainda nao ha psicologos disponiveis.",
-    "emptyHint": "Fale com a igreja e encaminhamos o seu pedido."
+    "emptyHint": "Fale com a igreja e encaminhamos o seu pedido.",
+    "price": {
+      "free": "Sem custo",
+      "from": "{amount} por sessao"
+    },
+    "booking": {
+      "title": "Marcar conversa",
+      "description": "Escolha o dia e a hora. Se quiser, escreva o que o traz aqui — so o psicologo que o atender vai ler.",
+      "with": "Com",
+      "free": "Sem custo",
+      "freeNote": "Este psicologo atende como voluntario. Nao ha nada a pagar.",
+      "duration": "Sessao de {minutes} minutos",
+      "day": "Dia",
+      "time": "Hora",
+      "timezone": "Hora da Beira.",
+      "windows": "A {day} atende entre {windows}.",
+      "noWindows": "Nao costuma atender a {day}. Pode marcar na mesma, mas pode nao ser aceite.",
+      "reason": "O que o traz aqui (opcional)",
+      "reasonHint": "So o psicologo que o atender le isto. Pode deixar em branco e falar na sessao.",
+      "submitFree": "Marcar conversa",
+      "submitPaid": "Continuar para o pagamento",
+      "submitting": "A marcar..."
+    }
   }
 }

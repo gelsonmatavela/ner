@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import type { Role } from '@igreja/shared';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { conflict, forbidden, notFound, unauthenticated } from '../../lib/errors.js';
+import { createServiceOrder } from '../revenue/revenue.service.js';
 import {
   appointmentInclude,
   therapyRepository,
@@ -84,6 +85,8 @@ function toTherapistDto(perfil: TherapistWithAvailability): TherapistDto {
     specialties: perfil.specialties,
     languages: perfil.languages,
     sessionMinutes: perfil.sessionMinutes,
+    priceCents: perfil.priceCents,
+    currency: 'MZN',
     acceptsUrgent: perfil.acceptsUrgent,
     // Pausado ou inactivo nunca aparece "de servico", mesmo que o psicologo
     // tenha deixado o botao ligado.
@@ -116,6 +119,11 @@ function toAppointmentDto(marcacao: AppointmentWithTherapist, agora = new Date()
     reason: marcacao.reason,
     scheduledFor: toIso(marcacao.scheduledFor),
     durationMinutes: marcacao.durationMinutes,
+    priceCents: marcacao.order?.totalCents ?? 0,
+    // So aponta para a encomenda enquanto houver mesmo o que pagar. Depois de
+    // confirmada, mandar a pessoa de volta ao ecra de pagamento era convida-la
+    // a pagar duas vezes.
+    orderId: marcacao.order && marcacao.order.status === 'PENDING' ? marcacao.order.id : null,
     videoRoom: podeEntrarNaSala(marcacao, agora) ? marcacao.videoRoom : null,
     therapist: marcacao.therapist
       ? {
@@ -203,6 +211,7 @@ export async function createTherapist(
     languages: input.languages,
     acceptsUrgent: input.acceptsUrgent,
     sessionMinutes: input.sessionMinutes,
+    priceCents: input.priceCents,
   });
 
   return toTherapistDto(perfil);
@@ -242,6 +251,7 @@ export async function updateTherapist(
   if (input.languages !== undefined) data.languages = input.languages;
   if (input.acceptsUrgent !== undefined) data.acceptsUrgent = input.acceptsUrgent;
   if (input.sessionMinutes !== undefined) data.sessionMinutes = input.sessionMinutes;
+  if (input.priceCents !== undefined) data.priceCents = input.priceCents;
   if (input.onDuty !== undefined) data.onDuty = input.onDuty;
   if (input.status !== undefined) data.status = input.status;
 
@@ -303,6 +313,23 @@ export async function createAppointment(
   // Numa marcacao normal o psicologo ja esta escolhido: nasce ACCEPTED, a
   // espera de ele confirmar a hora.
   dados.status = 'ACCEPTED';
+
+  /*
+   * O preco vem do PERFIL do psicologo, nunca do formulario -- a mesma regra
+   * que vale para o catalogo. Quem cobra zero e voluntario e nao gera
+   * encomenda nenhuma: a consulta segue sem passar pelo ecra de pagamento.
+   *
+   * A marcacao fica criada mesmo antes de o pagamento entrar. E deliberado:
+   * perder a hora escolhida porque a rede caiu a meio do M-Pesa seria pior do
+   * que ter uma marcacao por pagar, que o psicologo ve e pode cancelar.
+   */
+  const encomenda = await createServiceOrder(churchId, {
+    description: `Consulta com ${perfil.displayName}`,
+    amountCents: perfil.priceCents,
+    buyerUserId: actor.userId,
+  });
+
+  if (encomenda) dados.order = { connect: { id: encomenda.id } };
 
   return toAppointmentDto(await therapyRepository.createAppointment(dados));
 }

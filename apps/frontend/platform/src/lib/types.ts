@@ -202,6 +202,9 @@ export interface Therapist {
   specialties: string[];
   languages: string[];
   sessionMinutes: number;
+  /** Quanto custa a sessao, em centavos. Zero = nao se paga. */
+  priceCents: number;
+  currency: string;
   acceptsUrgent: boolean;
   onDuty: boolean;
   availability: AvailabilityWindow[];
@@ -215,6 +218,9 @@ export interface Appointment {
   reason: string | null;
   scheduledFor: string | null;
   durationMinutes: number;
+  priceCents: number;
+  /** A encomenda a pagar. Null quando e gratuita ou ja esta paga. */
+  orderId: string | null;
   /** So vem preenchido quando a sessao esta prestes a comecar ou a decorrer. */
   videoRoom: string | null;
   therapist: { id: string; displayName: string; photoUrl: string | null } | null;

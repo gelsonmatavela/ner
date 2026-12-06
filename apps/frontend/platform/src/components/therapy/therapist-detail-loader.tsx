@@ -1,6 +1,7 @@
 import { ArrowLeft, BadgeCheck, CalendarClock, Languages, UserRound } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { formatMoney } from '@igreja/shared';
 import { CrisisNotice } from './crisis-notice';
 import { LinkButton } from '@/components/ui/button';
 import { MediaPlaceholder } from '@/components/ui/media-placeholder';
@@ -69,6 +70,19 @@ export async function TherapistDetailLoader({ params }: TherapistDetailLoaderPro
             {psicologo.headline ? (
               <p className="mt-3 text-body-large text-on-surface-variant">{psicologo.headline}</p>
             ) : null}
+
+            {/* O preco a vista, antes de qualquer botao. Descobri-lo so no fim
+                da marcacao seria descobri-lo tarde demais. */}
+            <p className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="text-display-small text-primary">
+                {psicologo.priceCents === 0
+                  ? t('price.free')
+                  : formatMoney(psicologo.priceCents, { currency: psicologo.currency })}
+              </span>
+              <span className="text-body-medium text-on-surface-variant">
+                {t('sessionLength', { minutes: psicologo.sessionMinutes })}
+              </span>
+            </p>
 
             {/* A cedula aparece a vista: quem procura ajuda psicologica tem
                 razoes para querer confirmar com quem esta a falar. */}

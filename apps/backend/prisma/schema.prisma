@@ -403,10 +403,12 @@ model Order {
   confirmedAt DateTime?
   cancelledAt DateTime?
 
-  church  Church      @relation(fields: [churchId], references: [id], onDelete: Cascade)
-  buyer   User?       @relation(fields: [buyerUserId], references: [id], onDelete: SetNull)
-  items   OrderItem[]
-  payment Payment?
+  church      Church       @relation(fields: [churchId], references: [id], onDelete: Cascade)
+  buyer       User?        @relation(fields: [buyerUserId], references: [id], onDelete: SetNull)
+  items       OrderItem[]
+  payment     Payment?
+  /// Quando esta encomenda paga uma consulta de terapia.
+  appointment Appointment?
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -670,6 +672,9 @@ model TherapistProfile {
   onDuty         Boolean @default(false)
   /// Duracao normal de uma sessao, em minutos.
   sessionMinutes Int     @default(50)
+  /// Quanto custa uma sessao, em centavos. ZERO = voluntario, nao se paga.
+  /// Definido quando o psicologo e registado e alteravel depois.
+  priceCents     Int     @default(0)
 
   church       Church                  @relation(fields: [churchId], references: [id], onDelete: Cascade)
   user         User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -741,6 +746,13 @@ model Appointment {
   /// Sala de video. Gerada no momento de confirmar, nunca adivinhavel.
   videoRoom String?
 
+  /// A encomenda que paga esta consulta. Null quando e gratuita.
+  ///
+  /// Reaproveita o fluxo de dinheiro inteiro -- gateway, webhooks, razao e
+  /// liquidacoes -- em vez de abrir um segundo caminho para o dinheiro
+  /// entrar. Uma consulta paga so avanca depois de a encomenda confirmar.
+  orderId String? @unique
+
   acceptedAt   DateTime?
   startedAt    DateTime?
   endedAt      DateTime?
@@ -752,6 +764,7 @@ model Appointment {
   church    Church            @relation(fields: [churchId], references: [id], onDelete: Cascade)
   patient   User              @relation("PatientAppointments", fields: [patientId], references: [id], onDelete: Cascade)
   therapist TherapistProfile? @relation(fields: [therapistId], references: [id], onDelete: SetNull)
+  order     Order?            @relation(fields: [orderId], references: [id], onDelete: SetNull)
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt

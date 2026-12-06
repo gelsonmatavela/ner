@@ -539,7 +539,7 @@
     },
     "therapy": {
       "metaTitle": "Counselling",
-      "metaDescription": "Volunteer psychologists at Igreja NER see people free of charge, by video. Book a regular or urgent conversation."
+      "metaDescription": "Volunteer psychologists at Igreja NER see people by video. Book a regular or urgent conversation; each one shows their price on their profile."
     }
   },
   "theme": {
@@ -715,11 +715,11 @@
   "therapy": {
     "eyebrow": "Counselling",
     "title": "You do not have to go through this alone",
-    "description": "Volunteer psychologists at NER see anyone who needs to talk, free of charge. With an account you can book a conversation — regular or urgent — and the session happens right here, by video.",
+    "description": "Volunteer psychologists at NER see anyone who needs to talk. With an account you can book a conversation — regular or urgent — and the session happens right here, by video. Each psychologist shows their price on their profile; some charge nothing.",
     "whoTitle": "Who you can talk to",
     "whoDescription": "Church volunteers trained in psychology. See who you would rather speak with before booking.",
     "howTitle": "How it works",
-    "howDescription": "Three steps, and none of them costs money.",
+    "howDescription": "Three steps. The price, where there is one, is visible before you book.",
     "steps": {
       "first": "Choose the psychologist you want to talk to, or ask for an urgent conversation without choosing anyone.",
       "second": "Sign in and describe, if you want to, what brings you here. Only the psychologist who sees you reads it.",
@@ -731,8 +731,8 @@
         "body": "What you write and what you say in the session belongs to you and the person seeing you. Church leadership has no access."
       },
       "free": {
-        "title": "Nothing to pay",
-        "body": "The psychologists are church volunteers. There is no paid session and no hidden charge."
+        "title": "Price up front",
+        "body": "Some volunteers charge nothing; others have a price per session. Each one shows theirs on their profile, before you book."
       },
       "urgent": {
         "title": "Urgent request",
@@ -755,6 +755,28 @@
     "loginToBook": "Sign in to book",
     "loginNote": "An account is needed so the care can be picked up again, and so only the psychologist sees what you write.",
     "empty": "No psychologists available yet.",
-    "emptyHint": "Talk to the church and we will pass your request on."
+    "emptyHint": "Talk to the church and we will pass your request on.",
+    "price": {
+      "free": "Free",
+      "from": "{amount} per session"
+    },
+    "booking": {
+      "title": "Book a conversation",
+      "description": "Pick a day and a time. If you want, write what brings you here — only the psychologist who sees you will read it.",
+      "with": "With",
+      "free": "Free",
+      "freeNote": "This psychologist volunteers. There is nothing to pay.",
+      "duration": "{minutes}-minute session",
+      "day": "Day",
+      "time": "Time",
+      "timezone": "Beira time.",
+      "windows": "On {day} they see people between {windows}.",
+      "noWindows": "They do not usually work on {day}. You can still book, but it may not be accepted.",
+      "reason": "What brings you here (optional)",
+      "reasonHint": "Only the psychologist who sees you reads this. You can leave it blank and talk in the session.",
+      "submitFree": "Book conversation",
+      "submitPaid": "Continue to payment",
+      "submitting": "Booking..."
+    }
   }
 }

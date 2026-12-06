@@ -745,3 +745,86 @@ export async function getRevenueSummary(churchId: string) {
     byBeneficiary,
   };
 }
+
+/**
+ * Encomenda de um servico prestado por pessoa, nao por artigo do catalogo.
+ *
+ * Existe para a terapia poder cobrar uma consulta sem abrir um segundo caminho
+ * para o dinheiro entrar: a encomenda nasce aqui, com a mesma referencia, o
+ * mesmo pagamento, a mesma razao e as mesmas liquidacoes de tudo o resto.
+ *
+ * NAO e uma rota. E chamada de dentro do servidor, e o `amountCents` chega ja
+ * decidido por quem a chama a partir dos seus proprios dados -- no caso da
+ * terapia, o preco do perfil do psicologo. A regra de ouro do modulo mantem-se
+ * intacta: o preco NUNCA vem do formulario.
+ *
+ * Valor zero devolve null: um voluntario que nao cobra nao gera encomenda
+ * nenhuma, e a consulta segue sem passar pelo ecra de pagamento.
+ */
+export async function createServiceOrder(
+  churchId: string,
+  input: {
+    description: string;
+    amountCents: number;
+    buyerUserId: string;
+    buyerName?: string | undefined;
+    buyerPhone?: string | undefined;
+  },
+): Promise<OrderDto | null> {
+  if (input.amountCents <= 0) return null;
+
+  const order = await revenueRepository.transaction(async (tx) => {
+    const churchBeneficiary = await ensureChurchBeneficiary(churchId, tx);
+
+    return tx.order.create({
+      data: {
+        church: { connect: { id: churchId } },
+        reference: buildReference('ORD'),
+        source: 'SERVICE',
+        totalCents: input.amountCents,
+        status: 'PENDING',
+        buyer: { connect: { id: input.buyerUserId } },
+        ...(input.buyerName ? { buyerName: input.buyerName } : {}),
+        ...(input.buyerPhone ? { buyerPhone: input.buyerPhone } : {}),
+        items: {
+          create: [
+            {
+              description: input.description,
+              quantity: 1,
+              unitPriceCents: input.amountCents,
+              totalCents: input.amountCents,
+              splits: {
+                // Tudo para a igreja. Se um dia um psicologo passar a receber
+                // parte, e aqui que entra -- como ja acontece com os artistas.
+                create: [
+                  {
+                    basisPoints: BASIS_POINTS_TOTAL,
+                    amountCents: input.amountCents,
+                    beneficiary: { connect: { id: churchBeneficiary.id } },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+        payment: {
+          create: {
+            church: { connect: { id: churchId } },
+            method: 'MPESA',
+            amountCents: input.amountCents,
+            ...(input.buyerPhone ? { payerPhone: input.buyerPhone } : {}),
+          },
+        },
+      },
+      include: {
+        items: {
+          include: { splits: { include: { beneficiary: { select: { id: true, name: true } } } } },
+          orderBy: { createdAt: 'asc' },
+        },
+        payment: true,
+      },
+    });
+  });
+
+  return toOrderDto(order as OrderWithDetail);
+}

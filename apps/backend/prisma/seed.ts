@@ -488,6 +488,8 @@ async function main() {
       languages: ['pt', 'sena'],
       acceptsUrgent: true,
       onDuty: true,
+      // Cobra: a marcacao passa pelo ecra de pagamento.
+      priceCents: 750_00,
       availability: [
         { weekday: 2, startMinute: 14 * 60, endMinute: 18 * 60 },
         { weekday: 4, startMinute: 14 * 60, endMinute: 18 * 60 },
@@ -505,6 +507,8 @@ async function main() {
       languages: ['pt', 'en'],
       acceptsUrgent: false,
       onDuty: false,
+      // Voluntario: nao cobra, e a marcacao fica logo feita.
+      priceCents: 0,
       availability: [
         { weekday: 1, startMinute: 17 * 60, endMinute: 20 * 60 },
         { weekday: 3, startMinute: 17 * 60, endMinute: 20 * 60 },
@@ -542,6 +546,7 @@ async function main() {
         languages: [...psi.languages],
         acceptsUrgent: psi.acceptsUrgent,
         onDuty: psi.onDuty,
+        priceCents: psi.priceCents,
       },
       create: {
         churchId: church.id,
@@ -555,6 +560,7 @@ async function main() {
         languages: [...psi.languages],
         acceptsUrgent: psi.acceptsUrgent,
         onDuty: psi.onDuty,
+        priceCents: psi.priceCents,
       },
     });
 

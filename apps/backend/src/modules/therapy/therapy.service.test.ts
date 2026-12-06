@@ -36,6 +36,10 @@ vi.mock('./therapy.repository.js', () => ({
   appointmentInclude: {},
 }));
 
+/** A encomenda da consulta. O que interessa aqui e COM QUE VALOR e chamada. */
+const createServiceOrder = vi.hoisted(() => vi.fn());
+vi.mock('../revenue/revenue.service.js', () => ({ createServiceOrder }));
+
 const {
   acceptUrgent,
   createAppointment,
@@ -62,6 +66,7 @@ const PSICOLOGO = {
   acceptsUrgent: true,
   onDuty: true,
   sessionMinutes: 50,
+  priceCents: 75000,
   availability: [],
 };
 
@@ -84,6 +89,7 @@ function marcacao(overrides: Record<string, unknown> = {}) {
     createdAt: new Date('2026-12-01T10:00:00Z'),
     acceptedAt: null,
     therapist: { id: 'ther-1', displayName: 'Dra. Ana', photoUrl: null },
+    order: null,
     ...overrides,
   };
 }
@@ -349,5 +355,77 @@ describe('perfil do psicologo', () => {
     await expect(
       updateTherapist(IGREJA, 'ther-1', { bio: 'x' }, { userId: 'outro' }, false),
     ).rejects.toThrow(AppError);
+  });
+});
+
+describe('preco da consulta', () => {
+  beforeEach(() => {
+    repository.findTherapistById.mockResolvedValue(PSICOLOGO);
+    repository.countOverlapping.mockResolvedValue(0);
+    repository.createAppointment.mockResolvedValue(marcacao());
+  });
+
+  const amanha = () => new Date(Date.now() + 86_400_000).toISOString();
+
+  it('cobra o preco do PERFIL, nao o que vier do formulario', async () => {
+    createServiceOrder.mockResolvedValue({ id: 'ord-1' });
+
+    await createAppointment(
+      IGREJA,
+      {
+        kind: 'SCHEDULED',
+        therapistId: 'ther-1',
+        scheduledFor: amanha(),
+        // Um cliente malicioso a tentar pagar 1 MT por uma consulta de 750.
+        priceCents: 100,
+        amountCents: 100,
+      } as never,
+      { userId: 'user-paciente' },
+    );
+
+    const pedido = createServiceOrder.mock.calls[0]?.[1] as { amountCents: number };
+    expect(pedido.amountCents).toBe(75000);
+  });
+
+  it('um voluntario que nao cobra nao gera encomenda nenhuma', async () => {
+    repository.findTherapistById.mockResolvedValue({ ...PSICOLOGO, priceCents: 0 });
+    createServiceOrder.mockResolvedValue(null);
+
+    await createAppointment(
+      IGREJA,
+      { kind: 'SCHEDULED', therapistId: 'ther-1', scheduledFor: amanha() },
+      { userId: 'user-paciente' },
+    );
+
+    const dados = repository.createAppointment.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(dados['order']).toBeUndefined();
+  });
+
+  it('uma urgencia nao cobra nada -- quem esta em crise nao passa por caixa', async () => {
+    repository.createAppointment.mockResolvedValue(marcacao({ kind: 'URGENT' }));
+
+    await createAppointment(IGREJA, { kind: 'URGENT' }, { userId: 'user-paciente' });
+
+    expect(createServiceOrder).not.toHaveBeenCalled();
+  });
+
+  it('deixa de mandar pagar depois de a encomenda estar confirmada', async () => {
+    repository.findAppointmentById.mockResolvedValue(
+      marcacao({ order: { id: 'ord-1', status: 'CONFIRMED', totalCents: 75000 } }),
+    );
+
+    const dto = await getAppointment(IGREJA, 'apt-1', { userId: 'user-paciente' });
+
+    expect(dto.priceCents).toBe(75000);
+    expect(dto.orderId).toBeNull();
+  });
+
+  it('manda pagar enquanto a encomenda estiver pendente', async () => {
+    repository.findAppointmentById.mockResolvedValue(
+      marcacao({ order: { id: 'ord-1', status: 'PENDING', totalCents: 75000 } }),
+    );
+
+    const dto = await getAppointment(IGREJA, 'apt-1', { userId: 'user-paciente' });
+    expect(dto.orderId).toBe('ord-1');
   });
 });
