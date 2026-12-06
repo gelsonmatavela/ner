@@ -82,6 +82,37 @@ O `tsx watch` vigia os `.ts` importados, nao o `.env`. Depois de o editar, toque
 num ficheiro de codigo (ou reinicie) ou a API continua com a configuracao velha
 -- sem dar erro, apenas a comportar-se como se nada estivesse configurado.
 
+## Terapia (dados sensiveis)
+
+O modulo `therapy` guarda a coisa mais sensivel do sistema: porque e que alguem
+pediu ajuda. Tres regras que o codigo faz cumprir e que nao sao obvias a ler
+uma rota isolada:
+
+1. **O motivo e de duas pessoas** -- o paciente e o psicologo que o atende. Um
+   `CHURCH_ADMIN` gere a seccao mas **nao le consultas**: ser administrador da
+   igreja nao e autorizacao clinica. Quem nao e um dos dois recebe **404 e nao
+   403** -- responder "existe, mas nao e sua" ja confirmava que aquela pessoa
+   anda em consultas.
+2. **As notas clinicas nunca saem para o paciente.** Nao ha um unico DTO que as
+   leve; so `getClinicalNotes`, que exige ser o psicologo atribuido.
+3. **A fila de urgencias nao mostra o motivo** nem o apelido -- so o primeiro
+   nome e ha quanto tempo espera. Quem aceita passa a ler o pedido inteiro.
+
+Mais duas coisas a nao desfazer sem querer:
+
+- **A urgencia e atribuida por `updateMany` condicional** (`claimUrgent`), nao
+  por ler-e-depois-escrever. E o que garante que dois voluntarios a carregar em
+  "aceitar" no mesmo instante nao ficam os dois com o caso.
+- **`THERAPIST` partilha o nivel do `MEMBER`** no `ROLE_RANK`. Se tivesse um
+  nivel proprio acima, qualquer `CHURCH_ADMIN` passaria no teste
+  `hasAtLeastRole('THERAPIST')` e leria consultas. O direito de atender vem de
+  haver um `TherapistProfile` ACTIVE, nunca do papel.
+
+O aviso de que **isto nao e um servico de emergencia** aparece duas vezes na
+pagina publica, de proposito: quem chega em crise nao le a pagina toda, le o
+que esta onde carrega. Os psicologos sao voluntarios e podem demorar -- deixar
+essa ambiguidade de pe seria o erro mais caro desta funcionalidade.
+
 ## NetShop (gateway de pagamentos)
 
 **A API e 100% LIVE. Nao existe sandbox nem subdominio de testes.** Com
@@ -109,12 +140,18 @@ corrigir no codigo. Confirme o valor debitado no primeiro pagamento real.
 ## Estado actual
 
 **Backend** -- igrejas, contas e sessoes, catalogo, encomendas, pagamentos pela
-gateway NetShop, divisoes por beneficiario e liquidacoes. 132 testes passam.
+gateway NetShop, divisoes por beneficiario, liquidacoes e a seccao de terapia
+(psicologos voluntarios, marcacoes e fila de urgencias). 153 testes passam.
 
 **Platform** -- website publico (inicio, sobre, eventos, loja, cursos, conteudo,
-doar) em pt/en, mais entrar, criar conta, area da conta, detalhe de cada artigo
-do catalogo e ecra de pagamento. Catalogo vindo da base de dados, com stock e
-lugares reais.
+doar, terapia) em pt/en, mais entrar, criar conta, area da conta, detalhe de
+cada artigo do catalogo e ecra de pagamento. Catalogo vindo da base de dados,
+com stock e lugares reais.
 
-**A seguir** -- `apps/frontend/admin` (seccao 5 do guia de arquitectura) e
-`apps/mobile` (seccao 7).
+**A seguir**
+
+1. Terapia: marcar a consulta (`/terapia/[id]/marcar`), a area do psicologo
+   (fila de urgencias e agenda) e a videoconferencia em Jitsi auto-alojado --
+   o backend ja tem tudo o que estas tres precisam.
+2. `apps/frontend/admin` (seccao 5 do guia de arquitectura).
+3. `apps/mobile` (seccao 7).

@@ -9,6 +9,7 @@ export const navigationLinks = [
   { labelKey: 'events', href: '/eventos' },
   { labelKey: 'content', href: '/conteudo' },
   { labelKey: 'courses', href: '/cursos' },
+  { labelKey: 'therapy', href: '/terapia' },
   { labelKey: 'store', href: '/loja' },
   { labelKey: 'contact', href: '/contactos' },
 ] as const satisfies ReadonlyArray<{ labelKey: string; href: Route }>;
@@ -33,6 +34,7 @@ export const footerLinkGroups = [
     links: [
       { labelKey: 'content', href: '/conteudo' },
       { labelKey: 'courses', href: '/cursos' },
+      { labelKey: 'therapy', href: '/terapia' },
       { labelKey: 'store', href: '/loja' },
       { labelKey: 'donate', href: '/doar' },
     ],

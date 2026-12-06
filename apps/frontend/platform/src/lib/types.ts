@@ -163,3 +163,62 @@ export interface Session {
   refreshToken: string;
   expiresInSeconds: number;
 }
+
+// ------------------------------------------------------------------- terapia
+
+export type TherapistStatus = 'PENDING' | 'ACTIVE' | 'PAUSED' | 'INACTIVE';
+export type AppointmentKind = 'SCHEDULED' | 'URGENT';
+export type AppointmentStatus =
+  | 'REQUESTED'
+  | 'ACCEPTED'
+  | 'CONFIRMED'
+  | 'IN_PROGRESS'
+  | 'COMPLETED'
+  | 'CANCELLED'
+  | 'NO_SHOW'
+  | 'EXPIRED';
+
+/** Janela semanal de atendimento. Minutos desde a meia-noite, hora de Maputo. */
+export interface AvailabilityWindow {
+  /** 0 = domingo ... 6 = sabado. */
+  weekday: number;
+  startMinute: number;
+  endMinute: number;
+}
+
+/**
+ * O psicologo como o site publico o conhece.
+ *
+ * Sem email nem telefone, de proposito: o contacto faz-se marcando, para o
+ * pedido ficar registado. E o backend que decide isto -- aqui so se espelha.
+ */
+export interface Therapist {
+  id: string;
+  displayName: string;
+  headline: string | null;
+  bio: string | null;
+  photoUrl: string | null;
+  licenseRef: string | null;
+  specialties: string[];
+  languages: string[];
+  sessionMinutes: number;
+  acceptsUrgent: boolean;
+  onDuty: boolean;
+  availability: AvailabilityWindow[];
+}
+
+export interface Appointment {
+  id: string;
+  reference: string;
+  kind: AppointmentKind;
+  status: AppointmentStatus;
+  reason: string | null;
+  scheduledFor: string | null;
+  durationMinutes: number;
+  /** So vem preenchido quando a sessao esta prestes a comecar ou a decorrer. */
+  videoRoom: string | null;
+  therapist: { id: string; displayName: string; photoUrl: string | null } | null;
+  cancelReason: string | null;
+  createdAt: string;
+  acceptedAt: string | null;
+}

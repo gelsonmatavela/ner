@@ -471,12 +471,106 @@ async function main() {
     });
   }
 
+  // --- psicologos voluntarios -----------------------------------------------
+  // Voluntarios da igreja que atendem quem procura ajuda pelo site. Ficam
+  // ACTIVE no seed para a pagina publica ter o que mostrar; na vida real
+  // nascem PENDING e a administracao aprova.
+
+  const PSICOLOGOS = [
+    {
+      email: 'psicologa@ner.co.mz',
+      name: 'Dra. Celia Nhantumbo',
+      displayName: 'Dra. Celia Nhantumbo',
+      headline: 'Psicologa clinica — ansiedade, luto e familia',
+      bio: 'Trabalho ha doze anos na Beira, sobretudo com adultos que atravessam perdas e periodos de grande ansiedade. Atendo em portugues e sena. A primeira conversa serve para perceber o que a traz aqui — nao precisa de levar nada preparado.',
+      licenseRef: 'OPM-2014-0412',
+      specialties: ['ansiedade', 'luto', 'familia'],
+      languages: ['pt', 'sena'],
+      acceptsUrgent: true,
+      onDuty: true,
+      availability: [
+        { weekday: 2, startMinute: 14 * 60, endMinute: 18 * 60 },
+        { weekday: 4, startMinute: 14 * 60, endMinute: 18 * 60 },
+        { weekday: 6, startMinute: 8 * 60, endMinute: 12 * 60 },
+      ],
+    },
+    {
+      email: 'psicologo@ner.co.mz',
+      name: 'Tomas Bila',
+      displayName: 'Tomas Bila',
+      headline: 'Psicologo — adolescentes e jovens adultos',
+      bio: 'Acompanho adolescentes e jovens em questoes de escola, identidade e relacoes. Tambem faco acompanhamento de casais em preparacao para o casamento.',
+      licenseRef: 'OPM-2019-1187',
+      specialties: ['adolescentes', 'casais', 'carreira'],
+      languages: ['pt', 'en'],
+      acceptsUrgent: false,
+      onDuty: false,
+      availability: [
+        { weekday: 1, startMinute: 17 * 60, endMinute: 20 * 60 },
+        { weekday: 3, startMinute: 17 * 60, endMinute: 20 * 60 },
+      ],
+    },
+  ] as const;
+
+  for (const psi of PSICOLOGOS) {
+    const user = await prisma.user.upsert({
+      where: { email: psi.email },
+      update: { name: psi.name },
+      create: {
+        email: psi.email,
+        name: psi.name,
+        passwordHash: senha,
+        emailVerifiedAt: new Date(),
+      },
+    });
+
+    await prisma.membership.upsert({
+      where: { churchId_userId: { churchId: church.id, userId: user.id } },
+      update: { role: 'THERAPIST', status: 'ACTIVE' },
+      create: { churchId: church.id, userId: user.id, role: 'THERAPIST', status: 'ACTIVE' },
+    });
+
+    const perfil = await prisma.therapistProfile.upsert({
+      where: { churchId_userId: { churchId: church.id, userId: user.id } },
+      update: {
+        status: 'ACTIVE',
+        displayName: psi.displayName,
+        headline: psi.headline,
+        bio: psi.bio,
+        licenseRef: psi.licenseRef,
+        specialties: [...psi.specialties],
+        languages: [...psi.languages],
+        acceptsUrgent: psi.acceptsUrgent,
+        onDuty: psi.onDuty,
+      },
+      create: {
+        churchId: church.id,
+        userId: user.id,
+        status: 'ACTIVE',
+        displayName: psi.displayName,
+        headline: psi.headline,
+        bio: psi.bio,
+        licenseRef: psi.licenseRef,
+        specialties: [...psi.specialties],
+        languages: [...psi.languages],
+        acceptsUrgent: psi.acceptsUrgent,
+        onDuty: psi.onDuty,
+      },
+    });
+
+    await prisma.therapistAvailability.deleteMany({ where: { therapistId: perfil.id } });
+    await prisma.therapistAvailability.createMany({
+      data: psi.availability.map((janela) => ({ ...janela, therapistId: perfil.id })),
+    });
+  }
+
   process.stdout.write(
     [
       '',
       `Igreja:        ${church.name} (/${church.slug})`,
       `Beneficiarios: ${igreja.name}, ${coro.name}`,
       `Catalogo:      ${todos.length} artigos`,
+      `Psicologos:    ${PSICOLOGOS.length} voluntarios`,
       `               ${PRODUTOS.length} loja · ${DIGITAIS.length} digital · ${EVENTOS.length} eventos · ${CURSOS.length} cursos`,
       '',
       'Contas de teste (palavra-passe igual nas tres):',

@@ -64,10 +64,27 @@ export const optionalAuth: RequestHandler = (req, _res, next) => {
  * detalhe de uma encomenda, por exemplo, que o comprador ve por ser dono e o
  * tesoureiro ve por ser tesoureiro. Deve correr depois de `optionalAuth`.
  */
+/**
+ * O id da igreja desta rota.
+ *
+ * Prefere o que o `resolveChurch` resolveu, porque nas rotas publicas o
+ * parametro e o SLUG ("ner") e nao o id. Procurar uma Membership por
+ * `churchId: 'ner'` nao encontra nada e dava um "nao pertence a esta igreja"
+ * a quem pertence. O fallback para os params serve as rotas que ja recebem o
+ * id directamente.
+ *
+ * Nao se pode ler isto de `req.params`: o Express reconstroi os params a cada
+ * camada, e o `resolveChurch` corre noutra (ver `resolve-church.ts`).
+ */
+function churchIdFrom(req: Request): string | undefined {
+  if (req.churchId) return req.churchId;
+  const raw = req.params['churchId'];
+  return typeof raw === 'string' ? raw : undefined;
+}
+
 export const attachMembership: RequestHandler = (req, _res, next) => {
   void (async () => {
-    const raw = req.params['churchId'];
-    const churchId = typeof raw === 'string' ? raw : undefined;
+    const churchId = churchIdFrom(req);
     if (!req.auth || !churchId) return;
 
     const membership = await prisma.membership.findFirst({
@@ -101,10 +118,7 @@ export function requireRole(minimum: Role): RequestHandler {
       // O super administrador da plataforma passa em qualquer igreja.
       if (req.auth.isSuperAdmin) return;
 
-      // O Express 5 tipa os params como string | string[] (rotas com `*`).
-      // Aqui so interessa a forma simples; qualquer outra e rota mal montada.
-      const raw = req.params['churchId'];
-      const churchId = typeof raw === 'string' ? raw : undefined;
+      const churchId = churchIdFrom(req);
       if (!churchId) throw forbidden('Esta accao tem de indicar a igreja.');
 
       const membership = await prisma.membership.findFirst({

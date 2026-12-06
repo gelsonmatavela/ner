@@ -27,6 +27,7 @@ enum Role {
   TREASURER // financas e doacoes
   PASTOR
   LEADER // lider de ministerio/grupo
+  THERAPIST // psicologo voluntario (seccao de terapia)
   MEMBER // crente
 }
 
@@ -85,6 +86,8 @@ model Church {
   payments      Payment[]
   ledgerEntries LedgerEntry[]
   payouts       Payout[]
+  therapists    TherapistProfile[]
+  appointments  Appointment[]
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -117,9 +120,11 @@ model User {
   phoneVerifiedAt DateTime?
   lastLoginAt     DateTime?
 
-  memberships   Membership[]
-  beneficiaries Beneficiary[]
-  orders        Order[]
+  memberships       Membership[]
+  beneficiaries     Beneficiary[]
+  orders            Order[]
+  therapistProfiles TherapistProfile[]
+  appointments      Appointment[]      @relation("PatientAppointments")
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -310,13 +315,13 @@ model Campaign {
 /// Um culto aberto e um CatalogItem com priceCents = 0 e inscricao activa: nao
 /// gera pagamento, mas gera registo de quem vem.
 model CatalogItem {
-  id       String        @id @default(cuid())
-  churchId String
-  source   RevenueSource
-  slug     String
-  name     String
+  id          String        @id @default(cuid())
+  churchId    String
+  source      RevenueSource
+  slug        String
+  name        String
   /// Uma linha, para o cartao da listagem.
-  summary  String?
+  summary     String?
   /// Texto completo da pagina de detalhe. Markdown simples.
   description String?
   /// Fotografia do artigo, do evento ou da capa do album.
@@ -589,4 +594,174 @@ model Payout {
   @@index([churchId, beneficiaryId, status])
   @@index([providerPayoutId])
   @@map("payouts")
+}
+
+// ---------------------------------------------------------------------------
+// Terapia
+//
+// Psicologos VOLUNTARIOS da igreja atendem quem procura ajuda pelo site. Duas
+// portas de entrada:
+//
+//   SCHEDULED  o paciente escolhe uma janela que o psicologo publicou
+//   URGENT     o paciente nao escolhe ninguem: o pedido fica visivel a todos
+//              os psicologos de servico e o PRIMEIRO a aceitar assume-o
+//
+// O que distingue este modulo do resto do esquema e a sensibilidade do que
+// guarda. Tres regras que o codigo faz cumprir:
+//
+//   * o motivo da consulta e as notas clinicas sao do paciente e do psicologo
+//     que o atende -- e de mais ninguem. Nem o CHURCH_ADMIN os le;
+//   * o que e publico vive em campos separados do que e privado, para nunca
+//     ser preciso lembrar de os filtrar a mao numa listagem;
+//   * uma urgencia so pode ser assumida por um psicologo. A atribuicao e feita
+//     por update condicional, nao por ler-e-depois-escrever.
+// ---------------------------------------------------------------------------
+
+enum TherapistStatus {
+  PENDING // candidatou-se; a igreja ainda nao aprovou
+  ACTIVE // aparece no site e recebe marcacoes
+  PAUSED // continua aprovado, mas nao aceita novos pedidos
+  INACTIVE
+}
+
+enum AppointmentKind {
+  SCHEDULED // hora combinada numa janela publicada
+  URGENT // sem hora: quem estiver de servico assume
+}
+
+enum AppointmentStatus {
+  REQUESTED // o paciente pediu; ainda sem psicologo (so em URGENT)
+  ACCEPTED // um psicologo assumiu; falta combinar a hora
+  CONFIRMED // hora fechada com os dois
+  IN_PROGRESS // sessao a decorrer
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+  EXPIRED // urgencia que ninguem assumiu a tempo
+}
+
+/// O psicologo voluntario. Separado do User porque nem todo o utilizador e
+/// psicologo, e porque o perfil publico tem vida propria.
+model TherapistProfile {
+  id       String @id @default(cuid())
+  churchId String
+  userId   String
+
+  status TherapistStatus @default(PENDING)
+
+  // -------------------------------------------------------------- publico
+  /// Nome como quer aparecer no site. Pode nao ser o nome da conta.
+  displayName String
+  /// Uma linha: "Psicologa clinica, 8 anos com adolescentes".
+  headline    String?
+  bio         String?
+  photoUrl    String?
+  /// Cedula profissional. Mostrada para quem procura ajuda poder confirmar.
+  licenseRef  String?
+  /// "ansiedade", "luto", "casais" -- usadas para filtrar na listagem.
+  specialties String[]
+  /// Codigos de idioma: pt, en, sena, ndau.
+  languages   String[]
+
+  // -------------------------------------------------------------- operacao
+  /// Aceita pedidos de urgencia. Falso = so marcacoes com hora.
+  acceptsUrgent  Boolean @default(false)
+  /// De servico AGORA para urgencias. E o psicologo que liga e desliga.
+  onDuty         Boolean @default(false)
+  /// Duracao normal de uma sessao, em minutos.
+  sessionMinutes Int     @default(50)
+
+  church       Church                  @relation(fields: [churchId], references: [id], onDelete: Cascade)
+  user         User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  availability TherapistAvailability[]
+  appointments Appointment[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@unique([churchId, userId])
+  @@index([churchId, status])
+  @@index([churchId, onDuty, acceptsUrgent])
+  @@index([deletedAt])
+  @@map("therapist_profiles")
+}
+
+/// Janela semanal recorrente em que o psicologo atende.
+///
+/// Minutos desde a meia-noite, em hora de Maputo, em vez de DateTime: a
+/// disponibilidade repete-se toda a semana e guardar instantes obrigaria a
+/// gerar linhas sem fim para o futuro.
+model TherapistAvailability {
+  id          String @id @default(cuid())
+  therapistId String
+
+  /// 0 = domingo ... 6 = sabado.
+  weekday     Int
+  startMinute Int
+  endMinute   Int
+
+  therapist TherapistProfile @relation(fields: [therapistId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([therapistId, weekday, startMinute])
+  @@index([therapistId, weekday])
+  @@map("therapist_availability")
+}
+
+/// Um pedido de atendimento, do pedido ao fim da sessao.
+model Appointment {
+  id       String @id @default(cuid())
+  churchId String
+
+  /// Quem procura ajuda. Obrigatorio ter conta: nao ha atendimento anonimo.
+  patientId   String
+  /// Null enquanto uma urgencia nao for assumida por ninguem.
+  therapistId String?
+
+  kind   AppointmentKind   @default(SCHEDULED)
+  status AppointmentStatus @default(REQUESTED)
+
+  /// Referencia curta para o paciente citar: TER-2026-A1B2.
+  reference String
+
+  // ------------------------------------------------------------- CONFIDENCIAL
+  /// O que a pessoa escreveu ao pedir ajuda. So o paciente e o psicologo
+  /// atribuido o leem -- ver therapy.service.ts.
+  reason        String?
+  /// Notas do psicologo. NUNCA sai para o paciente nem para a administracao.
+  clinicalNotes String?
+
+  /// Quando a sessao acontece. Null numa urgencia ainda por combinar.
+  scheduledFor    DateTime?
+  durationMinutes Int       @default(50)
+
+  /// Sala de video. Gerada no momento de confirmar, nunca adivinhavel.
+  videoRoom String?
+
+  acceptedAt   DateTime?
+  startedAt    DateTime?
+  endedAt      DateTime?
+  cancelledAt  DateTime?
+  /// Quem cancelou e porque -- visivel aos dois lados.
+  cancelledBy  String?
+  cancelReason String?
+
+  church    Church            @relation(fields: [churchId], references: [id], onDelete: Cascade)
+  patient   User              @relation("PatientAppointments", fields: [patientId], references: [id], onDelete: Cascade)
+  therapist TherapistProfile? @relation(fields: [therapistId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@unique([churchId, reference])
+  /// A consulta que a fila de urgencias faz a cada actualizacao.
+  @@index([churchId, kind, status])
+  @@index([churchId, therapistId, status])
+  @@index([churchId, patientId])
+  @@index([scheduledFor])
+  @@map("appointments")
 }

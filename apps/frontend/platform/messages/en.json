@@ -27,6 +27,7 @@
     "events": "Events",
     "content": "Content",
     "courses": "Courses",
+    "therapy": "Counselling",
     "store": "Store",
     "contact": "Contact",
     "donate": "Give",
@@ -535,6 +536,10 @@
     "contact": {
       "metaTitle": "Contact",
       "metaDescription": "Address, phone numbers and opening hours of NER Church, in Beira."
+    },
+    "therapy": {
+      "metaTitle": "Counselling",
+      "metaDescription": "Volunteer psychologists at Igreja NER see people free of charge, by video. Book a regular or urgent conversation."
     }
   },
   "theme": {
@@ -706,5 +711,50 @@
       "identifiedBody": "With your session open, the treasury can see this gift was yours. That's what makes an annual giving statement possible.",
       "identifiedAs": "Giving as {name}"
     }
+  },
+  "therapy": {
+    "eyebrow": "Counselling",
+    "title": "You do not have to go through this alone",
+    "description": "Volunteer psychologists at NER see anyone who needs to talk, free of charge. With an account you can book a conversation — regular or urgent — and the session happens right here, by video.",
+    "whoTitle": "Who you can talk to",
+    "whoDescription": "Church volunteers trained in psychology. See who you would rather speak with before booking.",
+    "howTitle": "How it works",
+    "howDescription": "Three steps, and none of them costs money.",
+    "steps": {
+      "first": "Choose the psychologist you want to talk to, or ask for an urgent conversation without choosing anyone.",
+      "second": "Sign in and describe, if you want to, what brings you here. Only the psychologist who sees you reads it.",
+      "third": "The conversation happens by video, on this same site, at the agreed time."
+    },
+    "promises": {
+      "privacy": {
+        "title": "It stays between you two",
+        "body": "What you write and what you say in the session belongs to you and the person seeing you. Church leadership has no access."
+      },
+      "free": {
+        "title": "Nothing to pay",
+        "body": "The psychologists are church volunteers. There is no paid session and no hidden charge."
+      },
+      "urgent": {
+        "title": "Urgent request",
+        "body": "No set time: the request is visible to every volunteer on duty and the first one who can takes it."
+      }
+    },
+    "crisis": {
+      "title": "This is not an emergency service",
+      "body": "The psychologists are volunteers and may take time to answer, even an urgent request. If you are in immediate danger, or thinking of harming yourself, go to the nearest hospital or reach someone you trust who is with you now.",
+      "church": "You can also call the church:"
+    },
+    "onDuty": "On duty",
+    "sessionLength": "{minutes}-minute sessions",
+    "license": "Licence {ref}",
+    "languages": "Speaks",
+    "when": "Hours",
+    "timezoneNote": "Beira time.",
+    "backToList": "Psychologists",
+    "book": "Book a conversation",
+    "loginToBook": "Sign in to book",
+    "loginNote": "An account is needed so the care can be picked up again, and so only the psychologist sees what you write.",
+    "empty": "No psychologists available yet.",
+    "emptyHint": "Talk to the church and we will pass your request on."
   }
 }

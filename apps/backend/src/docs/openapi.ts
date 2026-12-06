@@ -11,6 +11,7 @@ import { authPaths } from '../modules/auth/auth.docs.js';
 import { churchesPaths } from '../modules/churches/churches.docs.js';
 import { healthPaths } from '../modules/health/health.docs.js';
 import { revenuePaths } from '../modules/revenue/revenue.docs.js';
+import { therapyPaths } from '../modules/therapy/therapy.docs.js';
 
 // Sem `env` de proposito (ver nota em churches.docs.ts): assim o documento
 // gera-se tambem em CI, onde nao ha .env nem base de dados.
@@ -47,12 +48,18 @@ export const openApiDocument = createDocument({
       description:
         'De onde vem o dinheiro e para quem vai: dizimos, ofertas, artigos, musica, bilhetes e cursos.',
     },
+    {
+      name: 'Terapia',
+      description:
+        'Psicologos voluntarios da igreja e os atendimentos que fazem. O motivo de um pedido e as notas clinicas sao do paciente e de quem o atende -- a administracao da igreja nao os le.',
+    },
   ],
   paths: {
     ...healthPaths,
     ...authPaths,
     ...churchesPaths,
     ...revenuePaths,
+    ...therapyPaths,
   },
   components: {
     securitySchemes: {

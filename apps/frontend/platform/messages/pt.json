@@ -27,6 +27,7 @@
     "events": "Eventos",
     "content": "Conteúdo",
     "courses": "Cursos",
+    "therapy": "Terapia",
     "store": "Loja",
     "contact": "Contactos",
     "donate": "Doar",
@@ -535,6 +536,10 @@
     "contact": {
       "metaTitle": "Contactos",
       "metaDescription": "Morada, telefones e horários da Igreja NER, na Beira."
+    },
+    "therapy": {
+      "metaTitle": "Acompanhamento psicologico",
+      "metaDescription": "Psicologos voluntarios da Igreja NER atendem gratuitamente, por video. Marque uma conversa normal ou urgente."
     }
   },
   "theme": {
@@ -706,5 +711,50 @@
       "identifiedBody": "Com a sessão aberta, a tesouraria vê que esta contribuição foi sua. É o que permite emitir o seu comprovativo anual.",
       "identifiedAs": "A contribuir como {name}"
     }
+  },
+  "therapy": {
+    "eyebrow": "Acompanhamento psicologico",
+    "title": "Nao tem de passar por isto sozinho",
+    "description": "Psicologos voluntarios da NER atendem, gratuitamente, quem precisa de falar. Com conta aberta, marca uma conversa — normal ou urgente — e a sessao acontece aqui mesmo, por video.",
+    "whoTitle": "Quem atende",
+    "whoDescription": "Voluntarios da igreja, com formacao em psicologia. Veja com quem prefere falar antes de marcar.",
+    "howTitle": "Como funciona",
+    "howDescription": "Tres passos, e nenhum deles custa dinheiro.",
+    "steps": {
+      "first": "Escolha o psicologo com quem quer falar, ou peca uma conversa urgente sem escolher ninguem.",
+      "second": "Entre na sua conta e descreva, se quiser, o que o traz aqui. So o psicologo que o atender le o que escrever.",
+      "third": "A conversa acontece por video, nesta mesma pagina, a hora combinada."
+    },
+    "promises": {
+      "privacy": {
+        "title": "Fica entre os dois",
+        "body": "O que escrever e o que disser na sessao e seu e de quem o atende. A direccao da igreja nao tem acesso."
+      },
+      "free": {
+        "title": "Nao se paga nada",
+        "body": "Os psicologos sao voluntarios da igreja. Nao ha consulta paga, nem cobranca escondida."
+      },
+      "urgent": {
+        "title": "Pedido urgente",
+        "body": "Sem hora marcada: o pedido fica visivel a todos os voluntarios de servico e o primeiro que puder assume."
+      }
+    },
+    "crisis": {
+      "title": "Isto nao e um servico de emergencia",
+      "body": "Os psicologos sao voluntarios e podem demorar a responder, mesmo a um pedido urgente. Se estiver em perigo imediato, ou a pensar em fazer mal a si proprio, procure o hospital mais proximo ou alguem de confianca que esteja consigo agora.",
+      "church": "Pode tambem ligar para a igreja:"
+    },
+    "onDuty": "De servico",
+    "sessionLength": "Sessoes de {minutes} minutos",
+    "license": "Cedula profissional {ref}",
+    "languages": "Atende em",
+    "when": "Horario",
+    "timezoneNote": "Hora da Beira.",
+    "backToList": "Psicologos",
+    "book": "Marcar conversa",
+    "loginToBook": "Entrar para marcar",
+    "loginNote": "E precisa de conta para o atendimento poder ser retomado e para so o psicologo ver o que escrever.",
+    "empty": "Ainda nao ha psicologos disponiveis.",
+    "emptyHint": "Fale com a igreja e encaminhamos o seu pedido."
   }
 }

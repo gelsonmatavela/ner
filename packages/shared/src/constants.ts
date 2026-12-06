@@ -12,14 +12,28 @@ export const ROLES = [
   'TREASURER',
   'PASTOR',
   'LEADER',
+  'THERAPIST',
   'MEMBER',
 ] as const;
 
 export type Role = (typeof ROLES)[number];
 
-/** Ordem de poder: indice maior = mais permissoes. */
+/**
+ * Ordem de poder: indice maior = mais permissoes.
+ *
+ * THERAPIST partilha o nivel do MEMBER de PROPOSITO. Nao e um degrau na
+ * escada administrativa, e uma funcao: um psicologo voluntario nao gere a
+ * igreja, e um administrador da igreja nao passa a poder atender pacientes.
+ *
+ * Por isso o direito de atender NAO se decide por esta tabela. Decide-se por
+ * haver um TherapistProfile ACTIVE (ver `exigirPsicologo` no modulo de
+ * terapia). Se este papel tivesse um nivel proprio acima do MEMBER, qualquer
+ * CHURCH_ADMIN passaria no teste `hasAtLeastRole('THERAPIST')` e leria
+ * consultas -- que e exactamente o que o modulo impede.
+ */
 export const ROLE_RANK: Record<Role, number> = {
   MEMBER: 0,
+  THERAPIST: 0,
   LEADER: 1,
   PASTOR: 2,
   TREASURER: 3,
@@ -33,6 +47,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   TREASURER: 'Tesoureiro',
   PASTOR: 'Pastor',
   LEADER: 'Lider',
+  THERAPIST: 'Psicologo voluntario',
   MEMBER: 'Membro',
 };
 
