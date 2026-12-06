@@ -90,6 +90,17 @@ export const listTherapistsQuerySchema = paginationQuerySchema.extend({
   onDuty: z.stringbool().optional(),
 });
 
+/**
+ * O meu perfil, para a area do psicologo.
+ *
+ * Leva o `status` que a listagem publica esconde: um voluntario a espera de
+ * aprovacao tem de poder ver o seu proprio estado, em vez de nao se encontrar
+ * em lado nenhum e nao perceber porque.
+ */
+export const myTherapistSchema = therapistPublicSchema
+  .extend({ status: z.enum(THERAPIST_STATUSES) })
+  .meta({ id: 'MyTherapist', description: 'O perfil de quem atende, visto por ele proprio.' });
+
 export const churchScopedParamSchema = z.object({ churchId: idSchema });
 
 export const therapistParamSchema = z.object({

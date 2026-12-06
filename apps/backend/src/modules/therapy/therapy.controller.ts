@@ -8,6 +8,7 @@ import {
   endSession,
   getAppointment,
   getClinicalNotes,
+  getMyTherapistProfile,
   getTherapist,
   listMyAppointments,
   listTherapistAgenda,
@@ -144,6 +145,12 @@ export const therapistAgendaController = route(
       },
     });
   },
+);
+
+/** Null quando quem pergunta nao e psicologo -- nao ter perfil nao e erro. */
+export const myTherapistProfileController = route(
+  { params: churchScopedParamSchema },
+  async ({ params }, { req }) => ok(await getMyTherapistProfile(params.churchId, actorFrom(req))),
 );
 
 export const urgentQueueController = route(

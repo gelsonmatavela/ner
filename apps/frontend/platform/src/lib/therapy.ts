@@ -7,9 +7,9 @@ import 'server-only';
  * psicologo esta de servico NESTE momento. Um sinal verde com cinco minutos de
  * atraso manda alguem em crise esperar por quem ja fechou o portatil.
  */
-import { ApiError, publicApi } from './api';
+import { api, ApiError, publicApi } from './api';
 import { CHURCH_SLUG } from './catalog';
-import type { Paginated, Therapist } from './types';
+import type { Appointment, MyTherapist, Paginated, Therapist, UrgentQueueItem } from './types';
 
 export interface TherapistFilters {
   specialty?: string;
@@ -79,4 +79,34 @@ function formatMinute(minutos: number): string {
   const horas = Math.floor(minutos / 60);
   const resto = minutos % 60;
   return `${String(horas).padStart(2, '0')}:${String(resto).padStart(2, '0')}`;
+}
+
+/**
+ * O meu perfil de psicologo, se tiver um.
+ *
+ * Devolve null para quem nao atende -- que e a maioria de quem entra no site.
+ * Nao ter perfil nao e um erro, e por isso nao se trata como tal.
+ */
+export async function getMyTherapistProfile(): Promise<MyTherapist | null> {
+  try {
+    return await api<MyTherapist | null>(`/v1/churches/${CHURCH_SLUG}/therapy/me`);
+  } catch (error) {
+    // Sessao expirada ou sem permissao: para este ecra, e o mesmo que nao ser
+    // psicologo. Quem precisar de entrar e mandado pela pagina, nao por aqui.
+    if (error instanceof ApiError && (error.isUnauthenticated || error.status === 403)) return null;
+    throw error;
+  }
+}
+
+/** A fila de urgencias por assumir. So responde a psicologos aprovados. */
+export async function listUrgentQueue(): Promise<UrgentQueueItem[]> {
+  return api<UrgentQueueItem[]>(`/v1/churches/${CHURCH_SLUG}/therapy/queue`);
+}
+
+/** A agenda de quem atende. */
+export async function listAgenda(): Promise<Appointment[]> {
+  const page = await api<Paginated<Appointment>>(
+    `/v1/churches/${CHURCH_SLUG}/therapy/agenda?pageSize=100`,
+  );
+  return page.data;
 }

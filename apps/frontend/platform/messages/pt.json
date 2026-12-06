@@ -31,7 +31,8 @@
     "store": "Loja",
     "contact": "Contactos",
     "donate": "Doar",
-    "language": "Mudar de idioma"
+    "language": "Mudar de idioma",
+    "therapistArea": "Atendimento"
   },
   "hero": {
     "carouselLabel": "Destaques da igreja",
@@ -777,6 +778,75 @@
       "submitFree": "Marcar conversa",
       "submitPaid": "Continuar para o pagamento",
       "submitting": "A marcar..."
+    },
+    "video": {
+      "title": "Sessao",
+      "back": "Voltar",
+      "connecting": "A ligar...",
+      "notOpen": "A sala ainda nao abriu.",
+      "notOpenHint": "Abre dez minutos antes da hora combinada. Volte a esta pagina nessa altura.",
+      "unavailable": "A videoconferencia nao esta disponivel.",
+      "unavailableHint": "O servidor de video nao respondeu. Avise a igreja — a consulta pode ser feita por telefone enquanto isto nao for resolvido."
+    }
+  },
+  "therapist": {
+    "title": "Area de atendimento",
+    "duty": {
+      "title": "Estou de servico",
+      "on": "De servico",
+      "off": "Fora de servico",
+      "onBody": "O seu perfil aparece com sinal verde e recebe pedidos urgentes.",
+      "offBody": "Nao recebe pedidos urgentes. As marcacoes com hora continuam a chegar."
+    },
+    "stats": {
+      "open": "Consultas abertas",
+      "waiting": "A espera na fila",
+      "price": "Por sessao",
+      "free": "Sem custo"
+    },
+    "pending": {
+      "PENDING": "O seu perfil esta a espera de aprovacao.",
+      "PAUSED": "O seu perfil esta em pausa.",
+      "INACTIVE": "O seu perfil esta inactivo.",
+      "hint": "Enquanto assim for, nao aparece no site nem recebe pedidos. Fale com a administracao da igreja."
+    },
+    "queue": {
+      "title": "Pedidos urgentes",
+      "description": "Ninguem assumiu estes ainda. O primeiro a aceitar fica com o caso e passa a ler o que a pessoa escreveu.",
+      "empty": "Nao ha pedidos urgentes a espera.",
+      "waiting": "A espera ha {minutes} min",
+      "accept": "Assumir",
+      "accepting": "A assumir..."
+    },
+    "agenda": {
+      "title": "A minha agenda",
+      "description": "As consultas que sao suas. Confirme a hora para a sala de video passar a existir.",
+      "empty": "Nao tem consultas marcadas.",
+      "noTime": "Hora por combinar",
+      "urgent": "urgente",
+      "setTime": "Hora da consulta",
+      "confirm": "Confirmar hora",
+      "confirming": "A confirmar...",
+      "timezone": "Hora da Beira.",
+      "enterRoom": "Entrar na sala",
+      "status": {
+        "REQUESTED": "Por assumir",
+        "ACCEPTED": "Hora por confirmar",
+        "CONFIRMED": "Confirmada",
+        "IN_PROGRESS": "A decorrer",
+        "COMPLETED": "Terminada",
+        "CANCELLED": "Cancelada",
+        "NO_SHOW": "Faltou",
+        "EXPIRED": "Expirou"
+      }
+    },
+    "session": {
+      "start": "Comecar a sessao",
+      "end": "Terminar a sessao",
+      "notes": "Notas da consulta",
+      "notesHint": "So o psicologo as le. Nunca saem para o paciente nem para a administracao.",
+      "saveNotes": "Guardar notas",
+      "notesSaved": "Guardadas."
     }
   }
 }

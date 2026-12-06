@@ -120,6 +120,24 @@ de abrir um segundo caminho para o dinheiro entrar. **O preco vem sempre do
 perfil, nunca do formulario**, tal como no catalogo. Uma **urgencia nao cobra
 nada**, mesmo quando o psicologo cobra: quem esta em crise nao passa por caixa.
 
+**Area de quem atende.** `/psicologo`, pelo MESMO login do resto do site --
+nao ha segunda plataforma nem segunda palavra-passe. Quem tem papel
+`THERAPIST` e mandado para la ao entrar (ver `loginAction`), mas so quando nao
+pediu outro destino: quem clicou em "entrar para marcar" tem de voltar para
+onde estava.
+
+**Video (Jitsi).** Auto-alojado, no perfil `video` do compose:
+
+```bash
+docker compose -f docker/docker-compose.yml --profile video up -d
+# e NEXT_PUBLIC_JITSI_URL no .env.local da platform
+```
+
+O **nome da sala e a unica fechadura** -- o Jitsi deixa entrar quem o souber.
+Dai os 32 hex de entropia, a sala so ser revelada dez minutos antes da hora e
+ser apagada no fim. Sem `NEXT_PUBLIC_JITSI_URL` definido a pagina diz que o
+video nao esta disponivel, em vez de mostrar um ecra preto.
+
 ## NetShop (gateway de pagamentos)
 
 **A API e 100% LIVE. Nao existe sandbox nem subdominio de testes.** Com
@@ -157,8 +175,7 @@ com stock e lugares reais.
 
 **A seguir**
 
-1. Terapia: a area do psicologo (fila de urgencias e agenda) e a
-   videoconferencia em Jitsi auto-alojado -- o backend ja tem tudo o que as
-   duas precisam.
+1. Terapia: aprovar voluntarios pelo admin (hoje so por API), e os eventos de
+   webhook por tratar.
 2. `apps/frontend/admin` (seccao 5 do guia de arquitectura).
 3. `apps/mobile` (seccao 7).

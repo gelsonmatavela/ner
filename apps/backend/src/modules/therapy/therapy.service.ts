@@ -263,6 +263,29 @@ export async function updateTherapist(
   return toTherapistDto(actualizado);
 }
 
+/**
+ * O meu perfil de psicologo.
+ *
+ * E o que diz a plataforma se esta pessoa tem area de atendimento. Devolve
+ * null -- e nao um erro -- quando nao tem: nao ter perfil e uma resposta
+ * legitima para a maioria de quem entra no site.
+ *
+ * Ao contrario da listagem publica, aceita perfis PENDING e PAUSED: um
+ * voluntario a espera de aprovacao tem de poder ver o seu proprio estado em
+ * vez de bater num 404 sem explicacao.
+ */
+export async function getMyTherapistProfile(
+  churchId: string,
+  actor: Actor,
+): Promise<(TherapistDto & { status: string }) | null> {
+  if (!actor.userId) throw unauthenticated();
+
+  const perfil = await therapyRepository.findTherapistByUser(churchId, actor.userId);
+  if (!perfil) return null;
+
+  return { ...toTherapistDto(perfil), status: perfil.status };
+}
+
 // ------------------------------------------------------------------ marcacoes
 
 /**

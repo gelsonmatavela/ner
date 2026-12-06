@@ -9,6 +9,7 @@
  */
 import { redirect } from 'next/navigation';
 import { api, ApiError } from '@/lib/api';
+import { CHURCH_SLUG } from '@/lib/catalog';
 import { clearSessionCookies, writeSessionCookies } from '@/lib/session-cookies';
 import type { Session } from '@/lib/types';
 
@@ -85,9 +86,29 @@ export async function loginAction(_state: AuthState, form: FormData): Promise<Au
   }
 
   await writeSessionCookies(session);
+
+  /*
+   * Um psicologo entra para trabalhar: vai directo a sua area.
+   *
+   * So quando nao pediu outro destino. Quem clicou em "entrar para marcar" a
+   * partir de um artigo ou de um perfil tem de voltar para onde estava --
+   * mandar essa pessoa para a area de atendimento era perder-lhe o caminho.
+   */
+  const paraOnde = destino === '/' && ehPsicologo(session.user) ? '/psicologo' : destino;
+
   // Fora do try: o `redirect()` do Next funciona lancando uma excepcao, que
   // um catch a volta engoliria -- e a pessoa ficava parada no formulario.
-  redirect(destino);
+  redirect(paraOnde);
+}
+
+/**
+ * Tem papel de psicologo nesta igreja?
+ *
+ * E so para escolher a pagina de destino. O direito de atender nao vem daqui
+ * -- vem de ter um TherapistProfile aprovado, e quem o verifica e o backend.
+ */
+function ehPsicologo(user: { memberships: { churchSlug: string; role: string }[] }): boolean {
+  return user.memberships.some((m) => m.churchSlug === CHURCH_SLUG && m.role === 'THERAPIST');
 }
 
 export async function registerAction(_state: AuthState, form: FormData): Promise<AuthState> {

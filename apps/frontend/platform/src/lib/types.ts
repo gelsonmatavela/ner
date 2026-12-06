@@ -143,7 +143,7 @@ export interface Membership {
   churchId: string;
   churchSlug: string;
   churchName: string;
-  role: 'SUPER_ADMIN' | 'CHURCH_ADMIN' | 'TREASURER' | 'PASTOR' | 'LEADER' | 'MEMBER';
+  role: 'SUPER_ADMIN' | 'CHURCH_ADMIN' | 'TREASURER' | 'PASTOR' | 'LEADER' | 'THERAPIST' | 'MEMBER';
 }
 
 export interface User {
@@ -210,6 +210,11 @@ export interface Therapist {
   availability: AvailabilityWindow[];
 }
 
+/** O perfil de quem atende, visto por ele proprio: leva o estado de aprovacao. */
+export interface MyTherapist extends Therapist {
+  status: TherapistStatus;
+}
+
 export interface Appointment {
   id: string;
   reference: string;
@@ -227,4 +232,15 @@ export interface Appointment {
   cancelReason: string | null;
   createdAt: string;
   acceptedAt: string | null;
+}
+
+/** Um pedido urgente por assumir, como o psicologo de servico o ve. */
+export interface UrgentQueueItem {
+  id: string;
+  reference: string;
+  createdAt: string;
+  /** Ha quanto tempo a pessoa espera. O unico sinal de triagem que ha. */
+  waitingMinutes: number;
+  /** So o primeiro nome -- chega para a tratar por ela, sem a identificar. */
+  patientFirstName: string;
 }

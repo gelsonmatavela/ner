@@ -70,6 +70,92 @@ services:
       redis:
         condition: service_healthy
 
+  # ------------------------------------------------------------------------
+  # ---------------------------------------------------------------------------
+
+  jitsi-web:
+    profiles: ['video']
+    image: jitsi/web:stable
+    restart: unless-stopped
+    ports:
+      - '8443:443'
+      - '8000:80'
+    environment:
+      ENABLE_LETSENCRYPT: 0
+      ENABLE_HTTP_REDIRECT: 0
+      ENABLE_XMPP_WEBSOCKET: 1
+      DISABLE_HTTPS: 1
+      PUBLIC_URL: ${JITSI_PUBLIC_URL:-http://localhost:8000}
+      XMPP_DOMAIN: meet.jitsi
+      XMPP_AUTH_DOMAIN: auth.meet.jitsi
+      XMPP_BOSH_URL_BASE: http://jitsi-prosody:5280
+      XMPP_MUC_DOMAIN: muc.meet.jitsi
+      TZ: Africa/Maputo
+      # Sem lobby nem pre-juncao: quem chega a sala ja foi autenticado pelo
+      # site e so tem o endereco porque a consulta e sua.
+      ENABLE_PREJOIN_PAGE: 0
+      ENABLE_WELCOME_PAGE: 0
+      ENABLE_CLOSE_PAGE: 0
+    depends_on:
+      - jitsi-prosody
+
+  jitsi-prosody:
+    profiles: ['video']
+    image: jitsi/prosody:stable
+    restart: unless-stopped
+    expose:
+      - '5222'
+      - '5280'
+    environment:
+      AUTH_TYPE: internal
+      ENABLE_AUTH: 0
+      ENABLE_GUESTS: 1
+      XMPP_DOMAIN: meet.jitsi
+      XMPP_AUTH_DOMAIN: auth.meet.jitsi
+      XMPP_MUC_DOMAIN: muc.meet.jitsi
+      XMPP_INTERNAL_MUC_DOMAIN: internal-muc.meet.jitsi
+      JICOFO_COMPONENT_SECRET: ${JICOFO_COMPONENT_SECRET:-dev-jicofo-component}
+      JICOFO_AUTH_USER: focus
+      JICOFO_AUTH_PASSWORD: ${JICOFO_AUTH_PASSWORD:-dev-jicofo-password}
+      JVB_AUTH_USER: jvb
+      JVB_AUTH_PASSWORD: ${JVB_AUTH_PASSWORD:-dev-jvb-password}
+      TZ: Africa/Maputo
+
+  jitsi-jicofo:
+    profiles: ['video']
+    image: jitsi/jicofo:stable
+    restart: unless-stopped
+    environment:
+      XMPP_DOMAIN: meet.jitsi
+      XMPP_AUTH_DOMAIN: auth.meet.jitsi
+      XMPP_INTERNAL_MUC_DOMAIN: internal-muc.meet.jitsi
+      XMPP_SERVER: jitsi-prosody
+      JICOFO_COMPONENT_SECRET: ${JICOFO_COMPONENT_SECRET:-dev-jicofo-component}
+      JICOFO_AUTH_USER: focus
+      JICOFO_AUTH_PASSWORD: ${JICOFO_AUTH_PASSWORD:-dev-jicofo-password}
+      TZ: Africa/Maputo
+    depends_on:
+      - jitsi-prosody
+
+  jitsi-jvb:
+    profiles: ['video']
+    image: jitsi/jvb:stable
+    restart: unless-stopped
+    ports:
+      - '10000:10000/udp'
+    environment:
+      XMPP_AUTH_DOMAIN: auth.meet.jitsi
+      XMPP_INTERNAL_MUC_DOMAIN: internal-muc.meet.jitsi
+      XMPP_SERVER: jitsi-prosody
+      JVB_AUTH_USER: jvb
+      JVB_AUTH_PASSWORD: ${JVB_AUTH_PASSWORD:-dev-jvb-password}
+      JVB_PORT: 10000
+      PUBLIC_URL: ${JITSI_PUBLIC_URL:-http://localhost:8000}
+      TZ: Africa/Maputo
+    depends_on:
+      - jitsi-prosody
+
+
 volumes:
   postgres-data:
   redis-data:

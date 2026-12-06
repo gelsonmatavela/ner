@@ -12,6 +12,7 @@ import {
   getClinicalNotesController,
   getTherapistController,
   myAppointmentsController,
+  myTherapistProfileController,
   saveClinicalNotesController,
   startSessionController,
   therapistAgendaController,
@@ -69,6 +70,7 @@ therapyRouter.post(
 // Sem requireRole: ser psicologo nao e um papel que se herda por hierarquia --
 // um CHURCH_ADMIN nao passa a poder atender por ser administrador. O servico
 // exige um TherapistProfile ACTIVE (ver `exigirPsicologo`).
+therapyRouter.get('/churches/:churchId/therapy/me', authenticate, myTherapistProfileController);
 therapyRouter.get('/churches/:churchId/therapy/queue', authenticate, urgentQueueController);
 therapyRouter.get('/churches/:churchId/therapy/agenda', authenticate, therapistAgendaController);
 therapyRouter.post(
