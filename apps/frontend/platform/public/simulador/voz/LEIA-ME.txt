@@ -1,0 +1,9 @@
+Voz das chamadas do simulador, gerada por IA (pt-PT-RaquelNeural).
+
+Os textos estao em src/simulador/falas.ts. Depois de mudar um texto, gerar o
+audio outra vez:
+
+  pip install edge-tts          (7.4 ou mais recente)
+  pnpm --filter platform exec tsx scripts/simulador-voz.mts --forcar
+
+Se um MP3 faltar, o telemovel usa a voz do aparelho e mostra o texto no ecra.

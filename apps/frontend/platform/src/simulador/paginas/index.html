@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Simulador *0001#</title>
+    <meta name="description" content="Simulador USSD da Igreja Sustentável" />
+    <meta name="theme-color" content="#f6f5f2" />
+    <link rel="manifest" href="/simulador/manifest.webmanifest" />
+    <link rel="icon" href="/simulador/icon-192.png" />
+    <link rel="apple-touch-icon" href="/simulador/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="/simulador/app.css" />
+  </head>
+  <body>
+    <main class="stage">
+      <div class="phone-wrap" id="wrap">
+        <div class="phone" id="phone">
+          <div class="earpiece"></div>
+
+          <div class="bezel">
+            <div class="screen" id="screen" title="Duplo clique: receber uma chamada de voz">
+              <div class="status">
+                <span class="signal"><i></i><i></i><i></i><i></i><i></i></span>
+                <span class="net">NER</span>
+                <span class="mail" id="mail" hidden>✉</span>
+                <span class="clock" id="clock">--:--</span>
+                <span class="battery"><b></b></span>
+              </div>
+              <div class="body" id="body"></div>
+              <div class="softbar">
+                <span id="softL"></span>
+                <span id="softR"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="brand">NER</div>
+
+          <div class="controls">
+            <button class="soft" data-key="sl" aria-label="Tecla esquerda"></button>
+            <div class="nav">
+              <button class="nav-up" data-key="up" aria-label="Cima"></button>
+              <button class="nav-ok" data-key="ok" aria-label="OK"></button>
+              <button class="nav-down" data-key="down" aria-label="Baixo"></button>
+            </div>
+            <button class="soft" data-key="sr" aria-label="Tecla direita"></button>
+            <button class="call" data-key="call" aria-label="Chamar">
+              <svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" /></svg>
+            </button>
+            <button class="end" data-key="end" aria-label="Terminar">
+              <svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.1.3-4.6.7v3.1c0 .4-.2.7-.6.9-1 .5-1.9 1.1-2.6 1.8-.2.2-.4.3-.7.3s-.5-.1-.7-.3L.3 13c-.2-.2-.3-.4-.3-.7s.1-.5.3-.7A16.9 16.9 0 0 1 12 7c4.5 0 8.6 1.7 11.7 4.6.2.2.3.4.3.7s-.1.5-.3.7l-2.5 2.5c-.2.2-.4.3-.7.3s-.5-.1-.7-.3c-.8-.7-1.6-1.3-2.6-1.8-.3-.2-.6-.5-.6-.9V9.7C15.1 9.3 13.6 9 12 9z" /></svg>
+            </button>
+          </div>
+
+          <div class="keypad">
+            <button data-key="1"><b>1</b><small>&nbsp;</small></button>
+            <button data-key="2"><b>2</b><small>abc</small></button>
+            <button data-key="3"><b>3</b><small>def</small></button>
+            <button data-key="4"><b>4</b><small>ghi</small></button>
+            <button data-key="5"><b>5</b><small>jkl</small></button>
+            <button data-key="6"><b>6</b><small>mno</small></button>
+            <button data-key="7"><b>7</b><small>pqrs</small></button>
+            <button data-key="8"><b>8</b><small>tuv</small></button>
+            <button data-key="9"><b>9</b><small>wxyz</small></button>
+            <button data-key="*" class="accent"><b>*</b><small>+</small></button>
+            <button data-key="0"><b>0</b><small>␣</small></button>
+            <button data-key="#" class="accent"><b>#</b><small>⇧</small></button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="links">
+        <a href="/simulador/painel">Painel</a>
+        <button id="install" hidden>Instalar no telemóvel</button>
+      </nav>
+    </main>
+
+    <script src="/simulador/app.js"></script>
+    <script src="/simulador/instalar.js"></script>
+  </body>
+</html>
